@@ -1,265 +1,1027 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="title" content="سایت تبریک تولد">
-    <title>تولدت مبارک قشنگم ✨</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap"
-        rel="stylesheet">
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
-        integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-    <style>
-        /* افزودن فونت فارسی جهت زیبایی بیشتر */
-        * {
-            font-family: 'Vazirmatn', sans-serif !important;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>برای آلما❤️</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap');
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --blue: #168cff;
+    --light-blue: #65c8ff;
+    --dark: #05070b;
+    --card: #0c1119;
+    --text: #f3f7fb;
+    --muted: #9ca8b8;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background:
+        radial-gradient(circle at 20% 10%, rgba(22,140,255,.18), transparent 30%),
+        radial-gradient(circle at 80% 80%, rgba(22,140,255,.12), transparent 30%),
+        var(--dark);
+    color: var(--text);
+    font-family: "Vazirmatn", sans-serif;
+    overflow-x: hidden;
+}
+
+/* ---------- BACKGROUND ---------- */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .04;
+    background-image:
+        linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+
+/* ---------- GENERAL ---------- */
+
+section {
+    min-height: 100vh;
+    padding: 80px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    width: min(1000px, 100%);
+    position: relative;
+    z-index: 2;
+}
+
+h1,
+h2,
+h3 {
+    font-weight: 800;
+}
+
+.blue {
+    color: var(--light-blue);
+    text-shadow: 0 0 20px rgba(22,140,255,.5);
+}
+
+button {
+    border: 1px solid rgba(101,200,255,.4);
+    background: linear-gradient(135deg, #0c4c7e, #071b2d);
+    color: white;
+    padding: 14px 25px;
+    border-radius: 14px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .3s;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 35px rgba(22,140,255,.3);
+}
+
+/* ---------- HERO ---------- */
+
+.hero {
+    text-align: center;
+}
+
+.cross {
+    font-size: 55px;
+    color: var(--light-blue);
+    text-shadow:
+        0 0 10px var(--blue),
+        0 0 35px var(--blue);
+    animation: pulse 2s infinite;
+}
+
+.hero h1 {
+    font-size: clamp(50px, 12vw, 100px);
+    margin-top: 10px;
+}
+
+.hero p {
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 2;
+    max-width: 600px;
+    margin: 20px auto 30px;
+}
+
+.signature {
+    margin-top: 18px;
+    font-size: 13px;
+    color: #697789;
+}
+
+/* ---------- TITLES ---------- */
+
+.section-title {
+    text-align: center;
+    font-size: clamp(30px, 6vw, 45px);
+    margin-bottom: 12px;
+}
+
+.section-desc {
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+/* ---------- CARDS ---------- */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.card {
+    background: linear-gradient(
+        145deg,
+        rgba(14,21,33,.95),
+        rgba(6,9,15,.95)
+    );
+
+    border: 1px solid rgba(101,200,255,.14);
+    border-radius: 22px;
+    padding: 25px;
+
+    transition: .3s;
+}
+
+.card:hover {
+    transform: translateY(-7px);
+    border-color: rgba(101,200,255,.45);
+    box-shadow: 0 15px 45px rgba(0,0,0,.3);
+}
+
+.card-icon {
+    font-size: 35px;
+    margin-bottom: 15px;
+}
+
+.card h3 {
+    margin-bottom: 10px;
+}
+
+.card p {
+    color: var(--muted);
+    line-height: 2;
+}
+
+/* ---------- NIGHT MEMORIES ---------- */
+
+.night {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.terminal {
+    background: #020407;
+    border: 1px solid #18344b;
+    border-radius: 20px;
+    padding: 25px;
+
+    font-family: monospace;
+    direction: ltr;
+    text-align: left;
+
+    color: #b8dfff;
+    line-height: 2;
+    box-shadow: 0 0 30px rgba(0,120,255,.08);
+}
+
+.terminal-blue {
+    color: #39aaff;
+}
+
+.memory-text {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.memory-text p {
+    border-right: 3px solid var(--blue);
+    padding-right: 20px;
+
+    color: #d7e3ee;
+    font-size: 21px;
+    line-height: 2.2;
+}
+
+/* ---------- SECRET BOXES ---------- */
+
+.secret-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.secret {
+    min-height: 150px;
+
+    background: #0b111a;
+    border: 1px solid rgba(101,200,255,.15);
+
+    border-radius: 20px;
+    padding: 25px;
+
+    text-align: center;
+
+    cursor: pointer;
+    transition: .3s;
+}
+
+.secret:hover {
+    transform: scale(1.03);
+    border-color: var(--blue);
+}
+
+.secret .box {
+    font-size: 45px;
+    margin-bottom: 12px;
+}
+
+.secret-content {
+    display: none;
+    color: var(--light-blue);
+    line-height: 2;
+}
+
+.secret.open .box {
+    display: none;
+}
+
+.secret.open .secret-content {
+    display: block;
+}
+
+.secret.open {
+    background: radial-gradient(
+        circle,
+        rgba(22,140,255,.15),
+        #080d14
+    );
+}
+
+/* ---------- HEART ---------- */
+
+.heart-section {
+    text-align: center;
+}
+
+.heart {
+    width: 130px;
+    height: 130px;
+
+    margin: 40px auto;
+
+    position: relative;
+
+    background: #0b1622;
+
+    transform: rotate(-45deg);
+
+    border-radius: 20px;
+
+    border: 2px solid #267fb8;
+
+    cursor: pointer;
+
+    transition: .2s;
+
+    box-shadow: 0 0 30px rgba(22,140,255,.15);
+}
+
+.heart::before,
+.heart::after {
+    content: "";
+
+    position: absolute;
+
+    width: 130px;
+    height: 130px;
+
+    background: #0b1622;
+
+    border: 2px solid #267fb8;
+
+    border-radius: 50%;
+}
+
+.heart::before {
+    top: -66px;
+    left: -2px;
+}
+
+.heart::after {
+    top: 0;
+    left: 66px;
+}
+
+.heart span {
+    position: absolute;
+    z-index: 5;
+
+    transform: rotate(45deg);
+
+    left: 42px;
+    top: 48px;
+
+    font-size: 30px;
+}
+
+.heart.full,
+.heart.full::before,
+.heart.full::after {
+    background: #168cff;
+    border-color: #7bd3ff;
+}
+
+.heart.full {
+    box-shadow:
+        0 0 30px #168cff,
+        0 0 70px rgba(22,140,255,.6);
+}
+
+.counter {
+    color: var(--muted);
+}
+
+.hidden-message {
+    display: none;
+
+    max-width: 650px;
+    margin: 30px auto;
+
+    font-size: 21px;
+    line-height: 2.2;
+
+    color: #e9f5ff;
+}
+
+.hidden-message.show {
+    display: block;
+    animation: fadeIn 1s;
+}
+
+/* ---------- FINAL ---------- */
+
+.final {
+    text-align: center;
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(22,140,255,.13),
+            transparent 45%
+        );
+}
+
+.final h2 {
+    font-size: clamp(35px, 7vw, 65px);
+    margin: 20px 0;
+}
+
+.final p {
+    max-width: 700px;
+    margin: auto;
+
+    color: #c4cfdb;
+
+    font-size: 18px;
+    line-height: 2.3;
+}
+
+.final-name {
+    margin-top: 30px;
+
+    font-size: 23px;
+
+    color: var(--light-blue);
+
+    text-shadow: 0 0 15px rgba(22,140,255,.5);
+}
+
+/* ---------- ANIMATIONS ---------- */
+
+@keyframes pulse {
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ---------- MOBILE ---------- */
+
+@media(max-width: 750px) {
+
+    .cards,
+    .secret-grid,
+    .night {
+        grid-template-columns: 1fr;
+    }
+
+    section {
+        padding: 70px 17px;
+    }
+
+    .hero h1 {
+        font-size: 60px;
+    }
+
+    .memory-text p {
+        font-size: 18px;
+    }
+}
+</style>
 </head>
 
 <body>
-    <div id="wrapper">
-        <div class="flag__birthday">
-            <img src="./images/1.png" alt="" width="350" class="flag__left">
-            <img src="./images/1.png" alt="" width="350" class="flag__right">
-        </div>
-        <div class="content">
-            <div class="left">
-                <div class="title">
-                    <h1 class="happy">
-                        <span style="--t: 4s;">تـ</span>
-                        <span style="--t: 4.2s;">و</span>
-                        <span style="--t: 4.4s;">لـ</span>
-                        <span style="--t: 4.6s;">د</span>
-                        <span style="--t: 4.8s;">تـ</span>
-                    </h1>
-                    <h1 class="birthday">
-                        <span style="--t: 5s;">مـ</span>
-                        <span style="--t: 5.2s;">بـ</span>
-                        <span style="--t: 5.4s;">ا</span>
-                        <span style="--t: 5.6s;">ر</span>
-                        <span style="--t: 5.8s;">کـ</span>
-                    </h1>
-                    <div class="hat">
-                        <img src="./images/hat.png" alt="" width="130">
-                    </div>
-                </div>
-                <div class="date__of__birth">
-                    <span></span>
-                </div>
-                <div class="btn">
-                    <button id="btn__letter">
-                        <div class="mail">
-                            برای باز کردن نامه کلیک کن
-                            <i class="fa-regular fa-envelope"></i>
-                        </div>
-                    </button>
-
-                </div>
-            </div>
-            <div class="right">
-                <div class="box__account">
-                    <div class="image">
-                        <img src="./images/unnamed.png" alt="">
-                    </div>
-                    <div class="name">
-                        <i class="fa-solid fa-heart"></i>
-                        <span>برای عزیزترینم</span>
-                        <i class="fa-solid fa-heart"></i>
-                    </div>
-                    <div class="balloon_one">
-                        <img width="100px" src="./images/balloon1.png" alt="">
-                    </div>
-                    <div class="balloon_two">
-                        <img width="100px" src="./images/balloon2.png" alt="">
-                    </div>
-                </div>
-                <div class="cricle">
-                    <div class="text__cricle">
-                        <span style="--i: 1;">تـ</span>
-                        <span style="--i: 2;">و</span>
-                        <span style="--i: 3;">لـ</span>
-                        <span style="--i: 4;">د</span>
-                        <span style="--i: 5;">تـ</span>
-                        <span style="--i: 6;">-</span>
-                        <span style="--i: 7;">مـ</span>
-                        <span style="--i: 8;">بـ</span>
-                        <span style="--i: 9;">ا</span>
-                        <span style="--i: 10;">ر</span>
-                        <span style="--i: 11;">کـ</span>
-                        <span style="--i: 12;">-</span>
-                    </div>
-                    <i class="fa-solid fa-heart"></i>
-                </div>
-            </div>
-        </div>
-        <div class="decorate_star star1" style="--t: 15s;"></div>
-        <div class="decorate_star star2" style="--t: 15.2s;"></div>
-        <div class="decorate_star star3" style="--t: 15.4s;"></div>
-        <div class="decorate_star star4" style="--t: 15.6s;"></div>
-        <div class="decorate_star star5" style="--t: 15.8s;"></div>
-        <div class="decorate_flower--one" style="--t: 15s;">
-            <img width="20" src="./images/decorate_flower.png" alt="">
-        </div>
-        <div class="decorate_flower--two" style="--t: 15.3s;">
-            <img width="20" src="./images/decorate_flower.png" alt="">
-        </div>
-        <div class="decorate_flower--three" style="--t: 15.6s;">
-            <img width="20" src="./images/decorate_flower.png" alt="">
-        </div>
-        <div class="decorate_bottom">
-            <img src="./images/decorate.png" alt="" width="100">
-        </div>
-        <div class="smiley__icon">
-            <img src="./images/smiley_icon.png" alt="" width="100">
-        </div>
 
 
-        <div class="boxMail">
-            <i class="fa-solid fa-xmark"></i>
-            <div class="boxMail-container">
-                <div class="card1">
-                    <div class="userImg">
-                        <img src="images/unnamed.png" alt="">
-                    </div>
-                    <h4 class="username">تقدیم به: قشنگ‌ترینم 💖<span class="underline"></span></h4>
+<!-- ================= HERO ================= -->
 
-                    <h3>تولدت مبارک</h3>
-                    <div class="imageCute">
-                        <img src="cute1.png" alt="">
-                    </div>
-                </div>
-                <div class="card2">
-                    <div class="card2-content">
-                        <h3>برای تو!</h3>
-                        <h2>تولدت مبارک باشه قشنگم! 🥳🎂🥳
-                            روزی که وارد زندگیم شدی شاید فکرش رو نمی‌کردم، اما روز به روز بیشتر به قلبم نزدیک شدی. امیدوارم امسال به تمام آرزوهای قشنگت برسی، همیشه خنده روی لب‌هات باشه و هیچ‌وقت غم تو دلت نشینه. همیشه می‌تونی روی من حساب کنی. غم‌هات رو فراموش کن و فقط شاد باش! 🎈🎂🎈
-                        </h2>
+<section class="hero">
 
-                        <div class="imageCute2">
-                            <img src="cute2.png" alt="">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div class="container">
+
+    <div class="cross">✝</div>
+
+    <h1>
+        برای
+        <span class="blue">آلما</span>
+    </h1>
+
+    <p>
+        یه چیزی برات درست کردم...
+        <br>
+        قرار نیست کار خاصی انجام بدی.
+        فقط یکم بمون.
+    </p>
+
+    <button onclick="scrollToSection('things')">
+        بیا بریم ↓
+    </button>
+
+    <div class="signature">
+        ساخته شده توسط متین
     </div>
 
-</body>
+</div>
+
+</section>
+
+
+
+<!-- ================= THINGS ================= -->
+
+<section id="things">
+
+<div class="container">
+
+    <h2 class="section-title">
+        چندتا چیز که منو یاد تو میندازه
+    </h2>
+
+    <p class="section-desc">
+        شاید چیزای ساده‌ای باشن، ولی برای من دیگه معمولی نیستن.
+    </p>
+
+    <div class="cards">
+
+        <div class="card">
+
+            <div class="card-icon">
+                🎸
+            </div>
+
+            <h3>
+                گیتار
+            </h3>
+
+            <p>
+                از وقتی فهمیدم چقدر دوستش داری،
+                هر وقت گیتار می‌بینم یه جورایی یاد تو میفتم.
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-icon">
+                🎵
+            </div>
+
+            <h3>
+                راک
+            </h3>
+
+            <p>
+                موزیک راک، استایل راک،
+                اون حال و هوای خاص خودت...
+                somehow همه‌شون آلما رو یادم میارن.
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-icon">
+                💙
+            </div>
+
+            <h3>
+                آبی
+            </h3>
+
+            <p>
+                یه زمانی آبی فقط یه رنگ بود.
+                الان یه بخشیش برای من شده رنگ تو.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+</section>
+
+
+
+<!-- ================= NIGHT MEMORY ================= -->
+
+<section>
+
+<div class="container">
+
+    <div class="night">
+
+        <div class="terminal">
+
+            <div>
+                $ memories --open
+            </div>
+
+            <br>
+
+            <div class="terminal-blue">
+                loading memories...
+            </div>
+
+            <br>
+
+            <div>
+                memory_01
+            </div>
+
+            <div>
+                late_night_talks
+            </div>
+
+            <div>
+                status:
+                <span class="terminal-blue">
+                    favorite
+                </span>
+            </div>
+
+            <br>
+
+            <div>
+                memory_02
+            </div>
+
+            <div>
+                laughing_until_sleep
+            </div>
+
+            <div>
+                status:
+                <span class="terminal-blue">
+                    never_deleted
+                </span>
+            </div>
+
+            <br>
+
+            <div>
+                person:
+            </div>
+
+            <div class="terminal-blue">
+                ALMA
+            </div>
+
+            <div>
+                status:
+                <span class="terminal-blue">
+                    VERY IMPORTANT
+                </span>
+            </div>
+
+        </div>
+
+
+        <div class="memory-text">
+
+            <h2 class="section-title" style="text-align:right">
+                شب‌هایی که باهم حرف می‌زدیم...
+            </h2>
+
+            <p>
+                شاید از نظر بقیه اتفاق خاصی نبود.
+                <br><br>
+                فقط شب بود و ما دوتا که حرف می‌زدیم.
+                <br><br>
+                ولی من هنوز اون شب‌ها رو
+                یکی از قشنگ‌ترین قسمت‌های رابطه‌مون می‌دونم.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+</section>
+
+
+
+<!-- ================= SECRET BOXES ================= -->
+
+<section>
+
+<div class="container">
+
+    <h2 class="section-title">
+        سه تا چیز اینجا قایم کردم
+    </h2>
+
+    <p class="section-desc">
+        هر کدوم رو دوست داشتی باز کن.
+    </p>
+
+
+    <div class="secret-grid">
+
+
+        <div class="secret" onclick="openSecret(this)">
+
+            <div class="box">
+                📦
+            </div>
+
+            <div class="secret-content">
+                بچههه کوچولوووو
+                <br>
+                فکر کردی می‌ذارم همینجوری بری؟ 😂
+            </div>
+
+        </div>
+
+
+        <div class="secret" onclick="openSecret(this)">
+
+            <div class="box">
+                📦
+            </div>
+
+            <div class="secret-content">
+                یه نفر اینجا هست
+                <br>
+                که خیلی بیشتر از چیزی که فکر می‌کنی دوستت داره.
+            </div>
+
+        </div>
+
+
+        <div class="secret" onclick="openSecret(this)">
+
+            <div class="box">
+                📦
+            </div>
+
+            <div class="secret-content">
+                این یکی رو جدی میگم:
+                <br>
+                زود خوب شو.
+                <br>
+                دلم می‌خواد دوباره ببینم می‌خندی.
+            </div>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+</section>
+
+
+
+<!-- ================= HEART ================= -->
+
+<section class="heart-section">
+
+<div class="container">
+
+    <h2 class="section-title">
+        یه چیز دیگه هم هست...
+    </h2>
+
+    <p class="section-desc">
+        روی قلب بزن.
+    </p>
+
+
+    <div
+        class="heart"
+        id="heart"
+        onclick="heartClick()"
+    >
+
+        <span>
+            ♡
+        </span>
+
+    </div>
+
+
+    <div class="counter" id="counter">
+        ۰ / ۱۰
+    </div>
+
+
+    <div
+        class="hidden-message"
+        id="hiddenMessage"
+    >
+
+        راستش این قلب قرار بود یه جایی پر بشه...
+
+        <br><br>
+
+        ولی هرچی فکر کردم دیدم
+        <br>
+
+        برای مقدار دوست داشتنی که بهت دارم
+        <br>
+
+        یه نوار کامل هم کافی نیست.
+
+        <br><br>
+
+        پس همین‌جا متوقفش می‌کنم.
+        ❤️
+
+    </div>
+
+</div>
+
+</section>
+
+
+
+<!-- ================= FINAL ================= -->
+
+<section class="final">
+
+<div class="container">
+
+    <div class="cross">
+        ✝
+    </div>
+
+    <h2>
+        آلما
+    </h2>
+
+    <p>
+
+        این سایت قرار نبود چیز عجیب و بزرگی باشه.
+
+        <br><br>
+
+        فقط یه شب با خودم گفتم:
+        <br>
+
+        «کاش می‌تونستم یه جوری بهش نشون بدم
+        که چقدر دوستش دارم.»
+
+        <br><br>
+
+        نمی‌تونم الان پیشت باشم.
+        نمی‌تونم برات کادو بگیرم.
+        نمی‌تونم حتی باهات تماس بگیرم.
+
+        <br><br>
+
+        پس حداقل تونستم یه جای کوچیک درست کنم
+        که وقتی واردش میشی،
+        بدونی یه نفر اون طرف صفحه
+        به فکر تو بوده.
+
+        <br><br>
+
+        مواظب خودت باش،
+        بچههه کوچولوووو.
+
+    </p>
+
+
+    <div class="final-name">
+        متین ❤️
+    </div>
+
+</div>
+
+</section>
+
+
+
 <script>
-    // تاریخ تولد که تایپ می‌شود
-    let datetxt = "۷ خرداد"; 
-    
-    // متن نامه‌ای که حرف به حرف تایپ می‌شود
-    let datatxtletter = "عشق من، تو یک دختر بسیار خاص و باارزشی. من همیشه از اینکه وارد زندگیم شدی از ته دل ممنونم. امروز بهترین‌ها، سلامتی و شادی‌های بی‌شمار رو برات آرزو می‌کنم. امیدوارم سالیان سال تولدت رو با هم جشن بگیریم. تولدت مبارک باشه عزیزم! 💕";
-    
-    let titleLetter = "برای تو";
-    let charArrDate = datetxt.split('');
-    let charArrDateLetter = datatxtletter.split('');
-    let charArrTitle = titleLetter.split('');
-    let currentIndex = 0;
-    let currentIndexLetter = 0;
-    let currentIndexTitle = 0;
-    let date__of__birth = document.querySelector(".date__of__birth span");
-    let text__letter = document.querySelector(".text__letter p");
-    
-    setTimeout(function () {
-        timeDatetxt = setInterval(function () {
-            if (currentIndex < charArrDate.length) {
-                date__of__birth.textContent += charArrDate[currentIndex];
-                currentIndex++;
-            }
-            else {
-                let i = document.createElement("i");
-                i.className = "fa-solid fa-star"
-                document.querySelector(".date__of__birth").prepend(i)
-                document.querySelector(".date__of__birth").appendChild(i.cloneNode(true))
-                clearInterval(timeDatetxt)
-            }
-        }, 100)
-    }, 12000)
 
-    var intervalContent;
-    var intervalTitle;
-    $("#btn__letter").on("click", function () {
-        $(".box__letter").slideDown()
-        setTimeout(function () {
-            $(".letter__border").slideDown();
-        }, 1000)
-        setTimeout(function () {
-            intervalTitle = setInterval(function () {
-                if (currentIndexTitle < charArrTitle.length) {
-                    document.querySelector(".title__letter").textContent += charArrTitle[currentIndexTitle];
-                    let i = document.createElement("i");
-                    i.className = "fa-solid fa-heart"
-                    document.querySelector(".title__letter").appendChild(i)
-                    currentIndexTitle++;
-                }
-                else {
-                    clearInterval(intervalTitle)
-                }
-            }, 100)
-        }, 2000)
-        setTimeout(function () {
-            if(document.querySelector("#heart__letter")) document.querySelector("#heart__letter").classList.add("animationOp");
-            if(document.querySelector(".love__img")) document.querySelector(".love__img").classList.add("animationOp");
-            if(document.querySelector("#mewmew")) document.querySelector("#mewmew").classList.add("animationOp");
-        }, 2800)
-        setTimeout(function () {
-            document.querySelectorAll(".heart").forEach((item) => {
-                item.classList.add("animation")
-            })
-        }, 3500)
-        setTimeout(function () {
-            intervalContent = setInterval(function () {
-                if (currentIndexLetter < charArrDateLetter.length) {
-                    if(text__letter) text__letter.textContent += charArrDateLetter[currentIndexLetter];
-                    currentIndexLetter++;
-                }
-                else {
-                    clearInterval(intervalContent)
-                }
-            }, 50)
-        }, 6000)
-    })
-    
-    $(".close").on("click", function () {
-        clearInterval(intervalContent)
-        if(document.querySelector(".title__letter")) document.querySelector(".title__letter").textContent = "";
-        if(text__letter) text__letter.textContent = "";
-        currentIndexLetter = 0
-        currentIndexTitle = 0
-        if(document.querySelector("#heart__letter")) document.querySelector("#heart__letter").classList.remove("animationOp");
-        if(document.querySelector(".love__img")) document.querySelector(".love__img").classList.remove("animationOp");
-        if(document.querySelector("#mewmew")) document.querySelector("#mewmew").classList.remove("animationOp");
-        document.querySelectorAll(".heart").forEach((item) => {
-            item.classList.remove("animation")
-        })
-        $(".box__letter").slideUp();
-        $(".letter__border").slideUp();
-    })
+/* ================= SCROLL ================= */
 
-    let mailBox = document.querySelector('.mail')
-    let boxmail = document.querySelector('.boxMail')
-    var close = document.querySelector('.fa-xmark')
-    if(mailBox) {
-        mailBox.onclick = function () {
-            mailBox.classList.toggle('active')
-            boxmail.classList.add('active')
+function scrollToSection(id) {
+
+    document.getElementById(id).scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+
+/* ================= SECRET BOX ================= */
+
+function openSecret(element) {
+
+    element.classList.toggle("open");
+
+}
+
+
+/* ================= HEART ================= */
+
+let clicks = 0;
+
+const persianNumbers = [
+    "۰","۱","۲","۳","۴",
+    "۵","۶","۷","۸","۹"
+];
+
+function persianNumber(number) {
+
+    return String(number)
+        .split("")
+        .map(n => persianNumbers[Number(n)])
+        .join("");
+
+}
+
+
+function heartClick() {
+
+    clicks++;
+
+    if (clicks > 10) {
+        clicks = 10;
+    }
+
+    const heart = document.getElementById("heart");
+
+    heart.animate(
+        [
+            {
+                transform: "rotate(-45deg) scale(1)"
+            },
+            {
+                transform: "rotate(-45deg) scale(1.15)"
+            },
+            {
+                transform: "rotate(-45deg) scale(1)"
+            }
+        ],
+        {
+            duration: 300
         }
+    );
+
+
+    document.getElementById("counter").innerText =
+        persianNumber(clicks) + " / ۱۰";
+
+
+    if (clicks >= 10) {
+
+        heart.classList.add("full");
+
+        document
+            .getElementById("hiddenMessage")
+            .classList.add("show");
+
+        createSparkles();
+
     }
 
-    if(close) {
-        close.addEventListener('click', function () {
-            boxmail.classList.remove('active')
-        })
+}
+
+
+/* ================= SPARKLES ================= */
+
+function createSparkles() {
+
+    for (let i = 0; i < 30; i++) {
+
+        const sparkle = document.createElement("div");
+
+        sparkle.style.position = "fixed";
+        sparkle.style.width = "5px";
+        sparkle.style.height = "5px";
+        sparkle.style.borderRadius = "50%";
+
+        sparkle.style.background = "#65c8ff";
+
+        sparkle.style.left =
+            (window.innerWidth / 2) + "px";
+
+        sparkle.style.top =
+            (window.innerHeight / 2) + "px";
+
+        sparkle.style.zIndex = "100";
+
+        document.body.appendChild(sparkle);
+
+
+        const x =
+            (Math.random() - 0.5) * 500;
+
+        const y =
+            (Math.random() - 0.5) * 500;
+
+
+        sparkle.animate(
+            [
+                {
+                    transform: "translate(0,0)",
+                    opacity: 1
+                },
+                {
+                    transform:
+                        `translate(${x}px,${y}px)`,
+                    opacity: 0
+                }
+            ],
+            {
+                duration: 1000
+            }
+        );
+
+
+        setTimeout(() => {
+            sparkle.remove();
+        }, 1000);
+
     }
+
+}
+
 </script>
 
+</body>
 </html>
