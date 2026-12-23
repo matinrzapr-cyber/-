@@ -34,158 +34,20 @@
       max-height: 100vh;
       object-fit: contain;
       transform-origin: center center;
-      will-change: transform;
+      will-change: transform, filter, opacity;
       transition: filter 1.2s ease, opacity 1.2s ease;
     }
     canvas#cv.dimmed {
       filter: blur(2px) brightness(0.42) saturate(1.35);
     }
 
-    .letter-layer {
+    canvas#uiAsciiCv {
       position: fixed;
       inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 100vw;
+      height: 100vh;
+      z-index: 25;
       pointer-events: none;
-      opacity: 0;
-      transform: translateY(36px) scale(0.92);
-      transition: opacity 0.75s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 20;
-    }
-    .letter-layer.visible {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-    }
-
-    .envelope {
-      position: relative;
-      width: min(460px, 88vw);
-      height: min(310px, 56vw);
-      background: radial-gradient(circle at 50% 20%, rgba(59, 130, 246, 0.28), rgba(6, 15, 36, 0.96) 72%);
-      border: 1px solid rgba(147, 197, 253, 0.55);
-      border-radius: 18px;
-      box-shadow: 0 0 60px rgba(37, 99, 235, 0.45), inset 0 0 36px rgba(191, 219, 254, 0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1), height 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .flap {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 56%;
-      background: linear-gradient(180deg, rgba(30, 64, 175, 0.92), rgba(15, 23, 42, 0.95));
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
-      transform-origin: top center;
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 4;
-      border-bottom: 1px solid rgba(191, 219, 254, 0.4);
-    }
-    .envelope.open .flap {
-      transform: rotateX(175deg);
-      z-index: 1;
-    }
-    .seal {
-      position: relative;
-      z-index: 5;
-      width: 68px;
-      height: 68px;
-      border-radius: 999px;
-      background: radial-gradient(circle at 30% 30%, #eff6ff, #60a5fa 55%, #1d4ed8);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #07132a;
-      font-size: 30px;
-      box-shadow: 0 0 34px rgba(96, 165, 250, 0.9);
-      transition: transform 0.35s ease, opacity 0.45s ease;
-      cursor: pointer;
-    }
-    .envelope.open .seal {
-      transform: scale(0.4);
-      opacity: 0;
-    }
-
-    .photo-card {
-      position: absolute;
-      inset: 14px;
-      border-radius: 14px;
-      background: #040914;
-      border: 1px solid rgba(191, 219, 254, 0.5);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transform: translateY(48px) scale(0.94);
-      transition: opacity 0.65s ease 0.25s, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
-      z-index: 3;
-      box-shadow: 0 0 45px rgba(59, 130, 246, 0.35);
-    }
-    .envelope.open {
-      width: min(500px, 92vw);
-      height: min(640px, 84vh);
-    }
-    .envelope.open .photo-card {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-    .photo-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .photo-caption {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      padding: 16px 18px;
-      background: linear-gradient(to top, rgba(2, 6, 23, 0.9), transparent);
-      color: #dbeafe;
-      text-align: center;
-      font-size: 15px;
-      letter-spacing: 0.3px;
-      direction: rtl;
-    }
-
-    .cursor-pointer-anim {
-      position: fixed;
-      width: 34px;
-      height: 34px;
-      z-index: 40;
-      pointer-events: none;
-      opacity: 0;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
-      transition: opacity 0.35s ease;
-    }
-    .cursor-pointer-anim.show {
-      opacity: 1;
-    }
-    .click-ripple {
-      position: fixed;
-      width: 18px;
-      height: 18px;
-      border-radius: 999px;
-      border: 2px solid #93c5fd;
-      transform: translate(-50%, -50%) scale(0.2);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 35;
-    }
-    .click-ripple.active {
-      animation: rippleOut 0.65s ease-out forwards;
-    }
-    @keyframes rippleOut {
-      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.2); }
-      100% { opacity: 0; transform: translate(-50%, -50%) scale(3.8); }
     }
 
     canvas#heartsCv {
@@ -196,6 +58,53 @@
       pointer-events: none;
       z-index: 50;
     }
+
+    .fade-black {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 70;
+      transition: opacity 2.6s cubic-bezier(0.37, 0, 0.63, 1);
+    }
+    .fade-black.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .closed-note {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #000000;
+      color: rgba(191, 219, 254, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease;
+      direction: rtl;
+    }
+    .closed-note.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .replay-btn {
+      background: rgba(30, 58, 138, 0.25);
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      color: #dbeafe;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .replay-btn:hover {
+      background: rgba(37, 99, 235, 0.45);
+    }
   </style>
 </head>
 <body>
@@ -203,33 +112,24 @@
     <canvas id="cv"></canvas>
   </div>
 
-  <div class="letter-layer" id="letterLayer">
-    <div class="envelope" id="envelope">
-      <div class="flap"></div>
-      <div class="seal" id="sealBtn">💙</div>
-      <div class="photo-card">
-        <img id="revealPhoto" src="IMG_20261221_204604_181.jpg" alt="Memory" />
-        <div class="photo-caption">برای تو 💙</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="cursor-pointer-anim" id="fakeCursor">
-    <svg viewBox="0 0 28 28" width="34" height="34">
-      <path d="M5 2 L23 14 L14.5 16.5 L19.5 25 L16 26.8 L11 18.2 L5 23 Z" fill="#eff6ff" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>
-    </svg>
-  </div>
-  <div class="click-ripple" id="clickRipple"></div>
-
+  <canvas id="uiAsciiCv"></canvas>
   <canvas id="heartsCv"></canvas>
+
+  <div class="fade-black" id="fadeBlack"></div>
+  <div class="closed-note" id="closedNote">
+    <div>پایان</div>
+    <button class="replay-btn" id="replayBtn" type="button">پخش دوباره</button>
+  </div>
 
   <script>
   (function () {
     "use strict";
 
     const REVEAL_PHOTO_URL = "IMG_20261221_204604_181.jpg";
-    const revealImg = document.getElementById("revealPhoto");
+    const revealImg = new Image();
     revealImg.src = REVEAL_PHOTO_URL;
+    let photoLoaded = false;
+    revealImg.onload = () => { photoLoaded = true; };
 
     const SIZE = 8;
     const FPS = 30;
@@ -260,6 +160,7 @@
     const GS0 = 0.085;
 
     const RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+    const RANDOM_WORDS = ["VOID", "ECHO", "NOVA", "PULSE", "DRIFT", "SOUL", "CORE", "STAR", "GLOW", "AURA"];
     const NR = RAMP.length - 1;
     const CIDX = {};
     for (let i = 0; i < RAMP.length; i++) CIDX[RAMP[i]] = i;
@@ -393,6 +294,7 @@
 
     const rng = new MT19937(); rng.initGenrand(5);
     const prnd = new MT19937(); prnd.initByArray([9]);
+    const uiRng = new MT19937(); uiRng.initByArray([77, 13]);
 
     const TS = tex2d(rng, 1024, [6, 20, 64, 200]);
     const TG = tex2d(rng, 1024, [8, 24, 64, 160]);
@@ -448,25 +350,47 @@
     let pmc, solid, cellR, cellG, cellB, li, idx, fgR, fgG, fgB, vigc, qR, qG, qB;
 
     const streaks = [];
-    const S = { last: 0.0, next_shoot: 1.0e9, comet: false, clicked: false, rainStarted: false };
+    const S = {
+      last: 0.0,
+      next_shoot: 1.0e9,
+      comet: false,
+      clicked: false,
+      clickTime: 0.0,
+      rainStarted: false,
+      fadeTriggered: false,
+      closedShown: false,
+      cursorHidden: false,
+      hideTimer: null,
+      closeTimer: null,
+      envBox: null
+    };
     const hexc = new Array(QL * QL * QL);
 
     const cv = document.getElementById("cv");
     const ctx = cv.getContext("2d", { alpha: false });
-    const letterLayer = document.getElementById("letterLayer");
-    const envelope = document.getElementById("envelope");
-    const sealBtn = document.getElementById("sealBtn");
-    const fakeCursor = document.getElementById("fakeCursor");
-    const clickRipple = document.getElementById("clickRipple");
+    const uiCv = document.getElementById("uiAsciiCv");
+    const uctx = uiCv.getContext("2d");
+    const fadeBlack = document.getElementById("fadeBlack");
+    const closedNote = document.getElementById("closedNote");
+    const replayBtn = document.getElementById("replayBtn");
 
     function reset() {
-      S.last = 0.0; S.next_shoot = 1.0e9; S.comet = false; S.clicked = false; S.rainStarted = false;
-      streaks.length = 0; SD.set(rng.uniformArray(0.06, 1.0, NS));
-      letterLayer.classList.remove("visible");
-      envelope.classList.remove("open");
-      fakeCursor.classList.remove("show");
-      clickRipple.classList.remove("active");
+      if (S.hideTimer) { clearTimeout(S.hideTimer); S.hideTimer = null; }
+      if (S.closeTimer) { clearTimeout(S.closeTimer); S.closeTimer = null; }
+      S.last = 0.0;
+      S.next_shoot = 1.0e9;
+      S.comet = false;
+      S.clicked = false;
+      S.clickTime = 0.0;
+      S.rainStarted = false;
+      S.fadeTriggered = false;
+      S.closedShown = false;
+      S.cursorHidden = false;
+      streaks.length = 0;
+      SD.set(rng.uniformArray(0.06, 1.0, NS));
       cv.classList.remove("dimmed");
+      fadeBlack.classList.remove("active");
+      closedNote.classList.remove("show");
     }
 
     function init(cw, ch, rows) {
@@ -599,7 +523,6 @@
       }
     }
 
-    // گل چندلایهٔ پرجزئیات با بافت سحابی آبی و کاراکترهای متراکم
     function addFancyFlower(shiftX, shiftY, t, amt) {
       if (amt <= 0.005) return;
       const gLen = GW * GH;
@@ -616,17 +539,14 @@
         const nebTex = bil(TG, 1024, rx * 45 + 220, ry * 45 + 480 + t * 0.35);
         const streakTex = bil(TV, 512, rx * 95 + 110, ry * 95 + 240);
 
-        // لایه بیرونی: ۱۶ گلبرگ سحابی‌وار
         const p1 = 0.5 + 0.5 * Math.cos(ang * 16 + Math.sin(t * 0.9) * 0.14);
         const r1 = 0.18 + 0.28 * Math.pow(p1, 1.3);
         const g1 = Math.exp(-Math.pow((r - r1) / 0.048, 2)) * (0.5 + 0.5 * p1) * (0.7 + 0.6 * nebTex);
 
-        // لایه میانی: ۱۰ گلبرگ با زاویه فاز
         const p2 = 0.5 + 0.5 * Math.cos(ang * 10 + 0.38);
         const r2 = 0.12 + 0.20 * Math.pow(p2, 1.45);
         const g2 = Math.exp(-Math.pow((r - r2) / 0.038, 2)) * (0.55 + 0.45 * p2) * (0.75 + 0.5 * streakTex);
 
-        // لایه درونی: تاج پرچم و حلقه نوری
         const crown = Math.pow(0.5 + 0.5 * Math.cos(ang * 28 + t * 0.6), 5.0);
         const gCrown = crown * Math.exp(-Math.pow((r - 0.11) / 0.075, 2)) * 0.72;
         const ring = Math.exp(-Math.pow((r - 0.27) / 0.024, 2)) * 0.45;
@@ -1044,6 +964,14 @@
     cv.style.width = W + "px"; cv.style.height = H + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+    function resizeUiCanvas() {
+      const p = window.devicePixelRatio || 1;
+      uiCv.width = Math.round(window.innerWidth * p);
+      uiCv.height = Math.round(window.innerHeight * p);
+      uctx.setTransform(p, 0, 0, p, 0, 0);
+    }
+    resizeUiCanvas();
+
     const heartsCv = document.getElementById("heartsCv");
     const hctx = heartsCv.getContext("2d");
     const BLUE_SHADES = ["#bfdbfe", "#93c5fd", "#60a5fa", "#3b82f6", "#2563eb", "#1d4ed8"];
@@ -1054,19 +982,23 @@
       heartsCv.height = window.innerHeight;
     }
     resizeHearts();
-    window.addEventListener("resize", resizeHearts);
+    window.addEventListener("resize", () => {
+      resizeHearts();
+      resizeUiCanvas();
+    });
 
     function spawnHeartRain() {
-      for (let i = 0; i < 65; i++) {
+      fallingHearts.length = 0;
+      for (let i = 0; i < 42; i++) {
         fallingHearts.push({
           x: Math.random() * heartsCv.width,
           y: -20 - Math.random() * heartsCv.height,
-          size: 10 + Math.random() * 18,
-          vy: 1.4 + Math.random() * 2.8,
+          size: 9 + Math.random() * 14,
+          vy: 1.3 + Math.random() * 2.2,
           sway: Math.random() * Math.PI * 2,
-          swaySpeed: 0.015 + Math.random() * 0.03,
+          swaySpeed: 0.015 + Math.random() * 0.025,
           color: BLUE_SHADES[Math.floor(Math.random() * BLUE_SHADES.length)],
-          alpha: 0.55 + Math.random() * 0.45
+          alpha: 0.45 + Math.random() * 0.4
         });
       }
     }
@@ -1084,26 +1016,201 @@
       hctx.restore();
     }
 
-    function openLetterNow() {
+    function triggerFadeAndClose() {
+      if (S.fadeTriggered) return;
+      S.fadeTriggered = true;
+      fadeBlack.classList.add("active");
+      S.closeTimer = setTimeout(() => {
+        try { window.close(); } catch (_) {}
+        if (!S.closedShown) {
+          S.closedShown = true;
+          closedNote.classList.add("show");
+        }
+      }, 3100);
+    }
+
+    function openLetterNow(nowT) {
       if (S.clicked) return;
       S.clicked = true;
-      const rect = sealBtn.getBoundingClientRect();
-      clickRipple.style.left = (rect.left + rect.width / 2) + "px";
-      clickRipple.style.top = (rect.top + rect.height / 2) + "px";
-      clickRipple.classList.remove("active");
-      void clickRipple.offsetWidth;
-      clickRipple.classList.add("active");
-      envelope.classList.add("open");
+      S.clickTime = nowT;
       if (!S.rainStarted) {
         S.rainStarted = true;
         spawnHeartRain();
       }
+      if (!S.cursorHidden) {
+        S.cursorHidden = true;
+        S.hideTimer = setTimeout(() => {
+          S.cursorHidden = true;
+        }, 550);
+      }
     }
 
-    sealBtn.addEventListener("click", openLetterNow);
+    uiCv.style.pointerEvents = "auto";
+    uiCv.addEventListener("click", (e) => {
+      if (!S.envBox) return;
+      const b = S.envBox;
+      if (e.clientX >= b.x && e.clientX <= b.x + b.w && e.clientY >= b.y && e.clientY <= b.y + b.h) {
+        openLetterNow(performance.now() / 1000 - t0);
+      }
+    });
+
+    function randomToken(seedVal) {
+      const w = RANDOM_WORDS[Math.floor(seedVal * RANDOM_WORDS.length) % RANDOM_WORDS.length];
+      return w;
+    }
+
+    function drawAsciiEnvelopeAndPartialPhoto(t) {
+      const appear = ease((t - T_LETTER_APPEAR) / 0.9);
+      if (appear <= 0.005) {
+        S.envBox = null;
+        return;
+      }
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const envW = Math.min(460, vw * 0.86);
+      const envH = Math.min(290, vh * 0.44);
+      const envX = (vw - envW) * 0.5;
+      const envY = (vh - envH) * 0.5 + (1 - appear) * 40;
+      S.envBox = { x: envX, y: envY, w: envW, h: envH };
+
+      const openP = S.clicked ? ease((t - S.clickTime) / 1.15) : 0;
+      // عکس فقط نیمه‌کاره بیرون می‌زند (تا ~64%) و کامل خارج نمی‌شود
+      const partialPeek = openP * 0.64;
+
+      uctx.save();
+      uctx.globalAlpha = appear;
+
+      // 1) تکه عکس نیمه‌بیرون‌آمده از داخل پاکت (کلیپ شده به دهانه پاکت)
+      if (partialPeek > 0.01) {
+        const photoW = envW * 0.84;
+        const photoH = envH * 1.15;
+        const photoX = envX + (envW - photoW) * 0.5;
+        const photoBottom = envY + envH * 0.88;
+        const photoY = photoBottom - photoH * partialPeek;
+
+        uctx.save();
+        uctx.beginPath();
+        uctx.rect(envX + 10, envY - photoH * 0.72, envW - 20, envH * 1.55);
+        uctx.clip();
+        if (photoLoaded) {
+          uctx.drawImage(revealImg, photoX, photoY, photoW, photoH);
+        } else {
+          uctx.fillStyle = "#0f172a";
+          uctx.fillRect(photoX, photoY, photoW, photoH);
+        }
+        // بافت رندوم نیمه‌شفاف روی عکس تا حس تکسچر حفظ شود
+        uctx.font = 'bold 10px monospace';
+        uctx.fillStyle = "rgba(191, 219, 254, 0.22)";
+        for (let py = photoY + 12; py < photoY + photoH; py += 16) {
+          const tok = randomToken(uiRng.random());
+          uctx.fillText(tok, photoX + 10, py);
+        }
+        uctx.restore();
+      }
+
+      // 2) بدنه پاکت با تکسچر رندوم / کاراکترهای RAMP
+      const cellW = 10, cellH = 14;
+      const cols = Math.max(12, Math.floor(envW / cellW));
+      const rows = Math.max(8, Math.floor(envH / cellH));
+      uctx.fillStyle = "rgba(4, 12, 28, 0.88)";
+      uctx.fillRect(envX, envY, envW, envH);
+
+      uctx.font = 'bold 11px "Cascadia Mono", Consolas, monospace';
+      uctx.textAlign = "center";
+      uctx.textBaseline = "middle";
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = envX + (c + 0.5) * (envW / cols);
+          const y = envY + (r + 0.5) * (envH / rows);
+          const isEdge = r === 0 || r === rows - 1 || c === 0 || c === cols - 1;
+          const ch = RAMP[Math.floor(uiRng.random() * RAMP.length)];
+          uctx.fillStyle = isEdge
+            ? "rgba(147, 197, 253, 0.92)"
+            : `rgba(59, 130, 246, ${0.22 + uiRng.random() * 0.45})`;
+          uctx.fillText(ch, x, y);
+        }
+      }
+
+      // کلمات رندوم روی بدنه پاکت
+      uctx.fillStyle = "rgba(219, 234, 254, 0.72)";
+      uctx.font = 'bold 12px monospace';
+      uctx.fillText(randomToken(Math.floor(t * 2.1)), envX + envW * 0.25, envY + envH * 0.72);
+      uctx.fillText(randomToken(Math.floor(t * 1.7) + 3), envX + envW * 0.75, envY + envH * 0.72);
+
+      // 3) درب پاکت (در حالت بازشده جمع/محو می‌شود)
+      const flapScaleY = Math.max(0.08, 1 - openP * 1.25);
+      uctx.beginPath();
+      uctx.moveTo(envX, envY);
+      uctx.lineTo(envX + envW, envY);
+      uctx.lineTo(envX + envW * 0.5, envY + envH * 0.56 * flapScaleY);
+      uctx.closePath();
+      uctx.fillStyle = "rgba(29, 78, 216, 0.55)";
+      uctx.fill();
+      uctx.strokeStyle = "rgba(191, 219, 254, 0.85)";
+      uctx.stroke();
+
+      // 4) مهر رندوم
+      if (openP < 0.75) {
+        const sealAlpha = 1 - openP / 0.75;
+        const cx = envX + envW * 0.5;
+        const cy = envY + envH * 0.54;
+        uctx.fillStyle = `rgba(96, 165, 250, ${0.35 * sealAlpha})`;
+        uctx.beginPath();
+        uctx.arc(cx, cy, 26, 0, Math.PI * 2);
+        uctx.fill();
+        uctx.fillStyle = `rgba(239, 246, 255, ${sealAlpha})`;
+        uctx.font = 'bold 11px monospace';
+        uctx.fillText(randomToken(Math.floor(t * 3)), cx, cy);
+      }
+
+      // 5) موس کلیک‌کننده با تکسچر رندوم
+      const showCursor = t >= T_LETTER_APPEAR + 0.35 && (!S.clicked || (t - S.clickTime) < 0.65);
+      if (showCursor) {
+        const targetX = envX + envW * 0.5;
+        const targetY = envY + envH * 0.54;
+        const moveP = ease((t - (T_LETTER_APPEAR + 0.35)) / 1.45);
+        const curX = mix(vw * 0.86, targetX, moveP);
+        const curY = mix(vh * 0.86, targetY, moveP);
+        const press = t >= T_CURSOR_CLICK ? 0.82 : 1.0;
+
+        const cursorGlyphs = [
+          "@#%&",
+          "*$* ",
+          "+~  ",
+          ".   "
+        ];
+        uctx.save();
+        uctx.translate(curX, curY);
+        uctx.scale(press, press);
+        uctx.font = 'bold 14px "Cascadia Mono", monospace';
+        uctx.textAlign = "left";
+        for (let gy = 0; gy < cursorGlyphs.length; gy++) {
+          const line = cursorGlyphs[gy].split("").map(c =>
+            c === " " ? " " : RAMP[Math.floor(uiRng.random() * (NR - 15)) + 15]
+          ).join("");
+          uctx.fillStyle = gy === 0 ? "#eff6ff" : "#93c5fd";
+          uctx.fillText(line, 0, gy * 13);
+        }
+        uctx.restore();
+
+        if (t >= T_CURSOR_CLICK && !S.clicked) {
+          openLetterNow(t);
+        }
+      }
+
+      uctx.restore();
+
+      // شروع فید آرام به سیاهی درست وقتی خروج نیمه‌کاره در حال تمام شدن است
+      if (S.clicked && (t - S.clickTime) >= 1.35) {
+        triggerFadeAndClose();
+      }
+    }
 
     let t0 = performance.now() / 1000;
     function restart() { t0 = performance.now() / 1000; reset(); }
+    replayBtn.addEventListener("click", restart);
     window.addEventListener("keydown", function (e) { if (e.key === "r" || e.key === "R") restart(); });
 
     function tick() {
@@ -1131,39 +1238,21 @@
       }
 
       if (t >= T_LETTER_APPEAR) {
-        letterLayer.classList.add("visible");
         cv.classList.add("dimmed");
       }
 
-      if (t >= T_LETTER_APPEAR + 0.4 && !S.clicked) {
-        const rect = sealBtn.getBoundingClientRect();
-        const targetX = rect.left + rect.width / 2;
-        const targetY = rect.top + rect.height / 2;
-        const moveP = ease((t - (T_LETTER_APPEAR + 0.4)) / 1.4);
-        const startX = window.innerWidth * 0.85;
-        const startY = window.innerHeight * 0.85;
-        const curX = mix(startX, targetX, moveP);
-        const curY = mix(startY, targetY, moveP);
-        fakeCursor.classList.add("show");
-        fakeCursor.style.left = curX + "px";
-        fakeCursor.style.top = curY + "px";
-        if (t >= T_CURSOR_CLICK) {
-          fakeCursor.style.transform = "scale(0.84)";
-          openLetterNow();
-          setTimeout(() => fakeCursor.classList.remove("show"), 550);
-        } else {
-          fakeCursor.style.transform = "scale(1)";
-        }
-      }
+      uctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      drawAsciiEnvelopeAndPartialPhoto(t);
 
       hctx.clearRect(0, 0, heartsCv.width, heartsCv.height);
       if (S.rainStarted) {
+        const rainFade = S.fadeTriggered ? 0.35 : 1.0;
         for (let i = 0; i < fallingHearts.length; i++) {
           const fh = fallingHearts[i];
           fh.y += fh.vy;
           fh.sway += fh.swaySpeed;
           const xDraw = fh.x + Math.sin(fh.sway) * 18;
-          drawHeart(xDraw, fh.y, fh.size, fh.color, fh.alpha);
+          drawHeart(xDraw, fh.y, fh.size, fh.color, fh.alpha * rainFade);
           if (fh.y > heartsCv.height + 30) {
             fh.y = -20 - Math.random() * 80;
             fh.x = Math.random() * heartsCv.width;
