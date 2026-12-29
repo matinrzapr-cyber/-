@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fa">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,7 +15,7 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
     }
     .stage {
       position: relative;
@@ -40,7 +40,6 @@
     canvas#cv.dimmed {
       filter: blur(2px) brightness(0.42) saturate(1.35);
     }
-
     canvas#uiAsciiCv {
       position: fixed;
       inset: 0;
@@ -49,7 +48,6 @@
       z-index: 25;
       pointer-events: none;
     }
-
     canvas#heartsCv {
       position: fixed;
       inset: 0;
@@ -57,6 +55,42 @@
       height: 100vh;
       pointer-events: none;
       z-index: 50;
+    }
+
+    /* صفحه شروع برای فعال‌سازی صدا در مرورگر */
+    .start-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #010203;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      color: #93c5fd;
+      transition: opacity 0.8s ease;
+    }
+    .start-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .start-btn {
+      background: rgba(30, 58, 138, 0.2);
+      border: 1.5px solid #60a5fa;
+      color: #dbeafe;
+      padding: 12px 32px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-family: inherit;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(59, 130, 246, 0.35);
+      transition: all 0.25s ease;
+    }
+    .start-btn:hover {
+      background: rgba(37, 99, 235, 0.45);
+      box-shadow: 0 0 36px rgba(96, 165, 250, 0.65);
     }
 
     .fade-black {
@@ -72,7 +106,6 @@
       opacity: 1;
       pointer-events: auto;
     }
-
     .closed-note {
       position: fixed;
       inset: 0;
@@ -83,7 +116,7 @@
       justify-content: center;
       gap: 14px;
       background: #000000;
-      color: rgba(191, 219, 254, 0.55);
+      color: rgba(191, 219, 254, 0.65);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.9s ease;
@@ -97,7 +130,7 @@
       background: rgba(30, 58, 138, 0.25);
       border: 1px solid rgba(147, 197, 253, 0.45);
       color: #dbeafe;
-      padding: 8px 18px;
+      padding: 8px 20px;
       border-radius: 999px;
       font-size: 14px;
       cursor: pointer;
@@ -108,6 +141,13 @@
   </style>
 </head>
 <body>
+  <div class="start-overlay" id="startOverlay">
+    <div style="font-size: 13px; letter-spacing: 3px; opacity: 0.7;">[ EYE → HEART → FLOWER → LETTER ]</div>
+    <button class="start-btn" id="startBtn" type="button">شروع پخش</button>
+  </div>
+
+  <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+
   <div class="stage">
     <canvas id="cv"></canvas>
   </div>
@@ -125,11 +165,23 @@
   (function () {
     "use strict";
 
+    // فایل‌های گیت‌هاب شما
+    const EYE_PHOTO_URL = "IMG_20261220_100228.jpg";
     const REVEAL_PHOTO_URL = "IMG_20261221_204604_181.jpg";
+
+    const eyeImg = new Image();
+    eyeImg.src = EYE_PHOTO_URL;
+    let eyeLoaded = false;
+    eyeImg.onload = () => { eyeLoaded = true; };
+
     const revealImg = new Image();
     revealImg.src = REVEAL_PHOTO_URL;
     let photoLoaded = false;
     revealImg.onload = () => { photoLoaded = true; };
+
+    const bgMusic = document.getElementById("bgMusic");
+    const startOverlay = document.getElementById("startOverlay");
+    const startBtn = document.getElementById("startBtn");
 
     const SIZE = 8;
     const FPS = 30;
@@ -160,7 +212,11 @@
     const GS0 = 0.085;
 
     const RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
-    const RANDOM_WORDS = ["VOID", "ECHO", "NOVA", "PULSE", "DRIFT", "SOUL", "CORE", "STAR", "GLOW", "AURA"];
+    const LOVE_PHRASES = [
+      "دوستت دارم", "I love you", "Je t'aime", "Te amo",
+      "Ti amo", "Ich liebe dich", "愛してる", "사랑해",
+      "Я тебя люблю", "أحبك", "Seni seviyorum", "Σ' αγαπώ"
+    ];
     const NR = RAMP.length - 1;
     const CIDX = {};
     for (let i = 0; i < RAMP.length; i++) CIDX[RAMP[i]] = i;
@@ -351,6 +407,7 @@
 
     const streaks = [];
     const S = {
+      started: false,
       last: 0.0,
       next_shoot: 1.0e9,
       comet: false,
@@ -528,7 +585,6 @@
       const gLen = GW * GH;
       const rot = t * 0.22;
       const cosR = Math.cos(rot), sinR = Math.sin(rot);
-
       for (let i = 0; i < gLen; i++) {
         const dx = X[i] - shiftX, dy = Y[i] - shiftY;
         const rx = dx * cosR - dy * sinR;
@@ -540,19 +596,19 @@
         const streakTex = bil(TV, 512, rx * 95 + 110, ry * 95 + 240);
 
         const p1 = 0.5 + 0.5 * Math.cos(ang * 16 + Math.sin(t * 0.9) * 0.14);
-        const r1 = 0.18 + 0.28 * Math.pow(p1, 1.3);
-        const g1 = Math.exp(-Math.pow((r - r1) / 0.048, 2)) * (0.5 + 0.5 * p1) * (0.7 + 0.6 * nebTex);
+        const r1 = 0.22 + 0.32 * Math.pow(p1, 1.3);
+        const g1 = Math.exp(-Math.pow((r - r1) / 0.052, 2)) * (0.5 + 0.5 * p1) * (0.7 + 0.6 * nebTex);
 
         const p2 = 0.5 + 0.5 * Math.cos(ang * 10 + 0.38);
-        const r2 = 0.12 + 0.20 * Math.pow(p2, 1.45);
-        const g2 = Math.exp(-Math.pow((r - r2) / 0.038, 2)) * (0.55 + 0.45 * p2) * (0.75 + 0.5 * streakTex);
+        const r2 = 0.14 + 0.24 * Math.pow(p2, 1.45);
+        const g2 = Math.exp(-Math.pow((r - r2) / 0.042, 2)) * (0.55 + 0.45 * p2) * (0.75 + 0.5 * streakTex);
 
         const crown = Math.pow(0.5 + 0.5 * Math.cos(ang * 28 + t * 0.6), 5.0);
-        const gCrown = crown * Math.exp(-Math.pow((r - 0.11) / 0.075, 2)) * 0.72;
-        const ring = Math.exp(-Math.pow((r - 0.27) / 0.024, 2)) * 0.45;
-        const core = Math.exp(-Math.pow(r / 0.055, 2));
+        const gCrown = crown * Math.exp(-Math.pow((r - 0.13) / 0.08, 2)) * 0.78;
+        const ring = Math.exp(-Math.pow((r - 0.32) / 0.026, 2)) * 0.48;
+        const core = Math.exp(-Math.pow(r / 0.06, 2));
 
-        const total = (g1 * 1.25 + g2 * 1.15 + gCrown + ring + core * 1.35) * amt;
+        const total = (g1 * 1.35 + g2 * 1.2 + gCrown + ring + core * 1.45) * amt;
         spR[i] += total * mix(0.16, 0.94, core);
         spG[i] += total * mix(0.62, 0.96, g2);
         spB[i] += total * 1.0;
@@ -876,10 +932,9 @@
         if (heartFadeOut > 0.01) {
           addHeartNebula(offx - spaceShiftX * 0.45 + 0.03 * drift * Math.sin(t * 0.07), offy, 0.17 * gh * beat, hm, t, 1.35 * Math.pow(neb_amt, 1.25) * heartFadeOut);
         }
-
         const flowerIn = ease((t - (T_PAN_TO_FLOWER + 0.7)) / 1.8) * (1.0 - ease((t - (T_PAN_TO_LETTER - 0.5)) / 1.5));
         if (flowerIn > 0.005) {
-          addFancyFlower(offx, offy, t, flowerIn * 1.55);
+          addFancyFlower(offx, offy, t, flowerIn * 1.65);
         }
       }
 
@@ -947,7 +1002,7 @@
       return s;
     }
 
-    const fontStr = 'bold ' + SIZE + 'pt "Cascadia Mono", Consolas, "Courier New", "DejaVu Sans Mono", Courier, monospace';
+    const fontStr = 'bold ' + SIZE + 'pt "Cascadia Mono", Consolas, "Courier New", monospace';
     ctx.font = fontStr;
     const metrics = ctx.measureText("M");
     const cw_ = Math.max(6, Math.round(metrics.width));
@@ -1016,6 +1071,36 @@
       hctx.restore();
     }
 
+    // نمایش عبارت‌های چندزبانه «دوستت دارم» در زمان قلب آبی
+    function drawMultilingualLove(t) {
+      const showAmt = ease((t - (T_HEART + 0.6)) / 1.8) * (1.0 - ease((t - T_PAN_TO_FLOWER) / 1.4));
+      if (showAmt <= 0.02) return;
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const cx = vw * 0.5;
+      const cy = vh * 0.5;
+      const baseR = Math.min(vw, vh) * 0.34;
+
+      uctx.save();
+      uctx.font = 'bold 14px "Cascadia Mono", Consolas, sans-serif';
+      uctx.textAlign = "center";
+      uctx.textBaseline = "middle";
+
+      for (let i = 0; i < LOVE_PHRASES.length; i++) {
+        const ang = (i / LOVE_PHRASES.length) * Math.PI * 2 + t * 0.22;
+        const r = baseR + Math.sin(t * 1.4 + i) * 18;
+        const x = cx + Math.cos(ang) * r;
+        const y = cy + Math.sin(ang) * (r * 0.72);
+        const alpha = showAmt * (0.45 + 0.45 * Math.sin(t * 1.8 + i * 0.9));
+        uctx.fillStyle = `rgba(186, 230, 253, ${alpha.toFixed(3)})`;
+        uctx.shadowColor = "rgba(56, 189, 248, 0.8)";
+        uctx.shadowBlur = 10;
+        uctx.fillText(LOVE_PHRASES[i], x, y);
+      }
+      uctx.restore();
+    }
+
     function triggerFadeAndClose() {
       if (S.fadeTriggered) return;
       S.fadeTriggered = true;
@@ -1054,9 +1139,8 @@
       }
     });
 
-    function randomToken(seedVal) {
-      const w = RANDOM_WORDS[Math.floor(seedVal * RANDOM_WORDS.length) % RANDOM_WORDS.length];
-      return w;
+    function loveToken(seedVal) {
+      return LOVE_PHRASES[Math.floor(Math.abs(seedVal)) % LOVE_PHRASES.length];
     }
 
     function drawAsciiEnvelopeAndPartialPhoto(t) {
@@ -1075,16 +1159,14 @@
       S.envBox = { x: envX, y: envY, w: envW, h: envH };
 
       const openP = S.clicked ? ease((t - S.clickTime) / 1.15) : 0;
-      // عکس فقط نیمه‌کاره بیرون می‌زند (تا ~64%) و کامل خارج نمی‌شود
-      const partialPeek = openP * 0.64;
+      const partialPeek = openP * 0.68;
 
       uctx.save();
       uctx.globalAlpha = appear;
 
-      // 1) تکه عکس نیمه‌بیرون‌آمده از داخل پاکت (کلیپ شده به دهانه پاکت)
       if (partialPeek > 0.01) {
         const photoW = envW * 0.84;
-        const photoH = envH * 1.15;
+        const photoH = envH * 1.18;
         const photoX = envX + (envW - photoW) * 0.5;
         const photoBottom = envY + envH * 0.88;
         const photoY = photoBottom - photoH * partialPeek;
@@ -1099,18 +1181,15 @@
           uctx.fillStyle = "#0f172a";
           uctx.fillRect(photoX, photoY, photoW, photoH);
         }
-        // بافت رندوم نیمه‌شفاف روی عکس تا حس تکسچر حفظ شود
         uctx.font = 'bold 10px monospace';
         uctx.fillStyle = "rgba(191, 219, 254, 0.22)";
-        for (let py = photoY + 12; py < photoY + photoH; py += 16) {
-          const tok = randomToken(uiRng.random());
-          uctx.fillText(tok, photoX + 10, py);
+        for (let py = photoY + 14; py < photoY + photoH; py += 18) {
+          uctx.fillText(loveToken(Math.floor(t * 2 + py)), photoX + 12, py);
         }
         uctx.restore();
       }
 
-      // 2) بدنه پاکت با تکسچر رندوم / کاراکترهای RAMP
-      const cellW = 10, cellH = 14;
+      const cellW = 12, cellH = 16;
       const cols = Math.max(12, Math.floor(envW / cellW));
       const rows = Math.max(8, Math.floor(envH / cellH));
       uctx.fillStyle = "rgba(4, 12, 28, 0.88)";
@@ -1120,26 +1199,26 @@
       uctx.textAlign = "center";
       uctx.textBaseline = "middle";
 
+      const tickSeed = Math.floor(t * 8);
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const x = envX + (c + 0.5) * (envW / cols);
           const y = envY + (r + 0.5) * (envH / rows);
           const isEdge = r === 0 || r === rows - 1 || c === 0 || c === cols - 1;
-          const ch = RAMP[Math.floor(uiRng.random() * RAMP.length)];
+          const h = ((r * 31 + c * 17 + tickSeed * 13) % RAMP.length + RAMP.length) % RAMP.length;
+          const ch = RAMP[h];
           uctx.fillStyle = isEdge
             ? "rgba(147, 197, 253, 0.92)"
-            : `rgba(59, 130, 246, ${0.22 + uiRng.random() * 0.45})`;
+            : `rgba(59, 130, 246, ${0.22 + (h / RAMP.length) * 0.45})`;
           uctx.fillText(ch, x, y);
         }
       }
 
-      // کلمات رندوم روی بدنه پاکت
-      uctx.fillStyle = "rgba(219, 234, 254, 0.72)";
+      uctx.fillStyle = "rgba(219, 234, 254, 0.8)";
       uctx.font = 'bold 12px monospace';
-      uctx.fillText(randomToken(Math.floor(t * 2.1)), envX + envW * 0.25, envY + envH * 0.72);
-      uctx.fillText(randomToken(Math.floor(t * 1.7) + 3), envX + envW * 0.75, envY + envH * 0.72);
+      uctx.fillText(loveToken(Math.floor(t * 1.4)), envX + envW * 0.27, envY + envH * 0.72);
+      uctx.fillText(loveToken(Math.floor(t * 1.4) + 3), envX + envW * 0.73, envY + envH * 0.72);
 
-      // 3) درب پاکت (در حالت بازشده جمع/محو می‌شود)
       const flapScaleY = Math.max(0.08, 1 - openP * 1.25);
       uctx.beginPath();
       uctx.moveTo(envX, envY);
@@ -1151,21 +1230,19 @@
       uctx.strokeStyle = "rgba(191, 219, 254, 0.85)";
       uctx.stroke();
 
-      // 4) مهر رندوم
       if (openP < 0.75) {
         const sealAlpha = 1 - openP / 0.75;
         const cx = envX + envW * 0.5;
         const cy = envY + envH * 0.54;
         uctx.fillStyle = `rgba(96, 165, 250, ${0.35 * sealAlpha})`;
         uctx.beginPath();
-        uctx.arc(cx, cy, 26, 0, Math.PI * 2);
+        uctx.arc(cx, cy, 28, 0, Math.PI * 2);
         uctx.fill();
         uctx.fillStyle = `rgba(239, 246, 255, ${sealAlpha})`;
         uctx.font = 'bold 11px monospace';
-        uctx.fillText(randomToken(Math.floor(t * 3)), cx, cy);
+        uctx.fillText("♥", cx, cy + 1);
       }
 
-      // 5) موس کلیک‌کننده با تکسچر رندوم
       const showCursor = t >= T_LETTER_APPEAR + 0.35 && (!S.clicked || (t - S.clickTime) < 0.65);
       if (showCursor) {
         const targetX = envX + envW * 0.5;
@@ -1175,12 +1252,7 @@
         const curY = mix(vh * 0.86, targetY, moveP);
         const press = t >= T_CURSOR_CLICK ? 0.82 : 1.0;
 
-        const cursorGlyphs = [
-          "@#%&",
-          "*$* ",
-          "+~  ",
-          ".   "
-        ];
+        const cursorGlyphs = ["@#%&", "*$* ", "+~  ", ".   "];
         uctx.save();
         uctx.translate(curX, curY);
         uctx.scale(press, press);
@@ -1202,19 +1274,38 @@
 
       uctx.restore();
 
-      // شروع فید آرام به سیاهی درست وقتی خروج نیمه‌کاره در حال تمام شدن است
-      if (S.clicked && (t - S.clickTime) >= 1.35) {
+      if (S.clicked && (t - S.clickTime) >= 1.6) {
         triggerFadeAndClose();
       }
     }
 
     let t0 = performance.now() / 1000;
-    function restart() { t0 = performance.now() / 1000; reset(); }
+    function restart() {
+      t0 = performance.now() / 1000;
+      reset();
+      bgMusic.currentTime = 0;
+      bgMusic.play().catch(() => {});
+    }
+
+    startBtn.addEventListener("click", () => {
+      startOverlay.classList.add("hidden");
+      S.started = true;
+      t0 = performance.now() / 1000;
+      reset();
+      bgMusic.currentTime = 0;
+      bgMusic.play().catch(() => {});
+    });
+
     replayBtn.addEventListener("click", restart);
     window.addEventListener("keydown", function (e) { if (e.key === "r" || e.key === "R") restart(); });
 
     function tick() {
       const frameStart = performance.now();
+      if (!S.started) {
+        setTimeout(tick, 100);
+        return;
+      }
+
       const t = frameStart / 1000 - t0;
       const dt = Math.min(Math.max(t - S.last, 0.0), 0.1);
       renderCells(t, dt);
@@ -1226,6 +1317,15 @@
       cv.style.transform = `rotate(${rotDeg.toFixed(2)}deg) scale(${scaleCss.toFixed(3)})`;
 
       ctx.fillStyle = "#010203"; ctx.fillRect(0, 0, W, H);
+      // ترکیب بسیار محو عکس اول شما زیر بافت چشم تا در شروع حس تصویر خودتان را بدهد
+      if (eyeLoaded && t < T_Z0 + 3.0) {
+        const photoAlpha = 0.24 * (1.0 - ease((t - T_Z0) / 3.0));
+        ctx.save();
+        ctx.globalAlpha = photoAlpha;
+        ctx.drawImage(eyeImg, 0, 0, W, H);
+        ctx.restore();
+      }
+
       ctx.font = fontStr; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       for (let r = 0; r < ROWS; r++) {
         const y = (r + 0.5) * CH, off = r * COLS;
@@ -1242,6 +1342,7 @@
       }
 
       uctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      drawMultilingualLove(t);
       drawAsciiEnvelopeAndPartialPhoto(t);
 
       hctx.clearRect(0, 0, heartsCv.width, heartsCv.height);
