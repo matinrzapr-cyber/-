@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Eye -&gt; Space -&gt; Letter</title>
+  <title>Eye -&gt; Heart -&gt; Flower -&gt; Love</title>
   <style>
     html, body {
       margin: 0;
@@ -35,12 +35,12 @@
       object-fit: contain;
       transform-origin: center center;
       will-change: transform, filter, opacity;
-      transition: filter 1.2s ease, opacity 1.2s ease;
+      transition: filter 1.4s ease, opacity 1.4s ease;
     }
     canvas#cv.dimmed {
-      filter: blur(2px) brightness(0.42) saturate(1.35);
+      filter: blur(2.5px) brightness(0.28) saturate(1.2);
     }
-    canvas#uiAsciiCv {
+    canvas#uiCv {
       position: fixed;
       inset: 0;
       width: 100vw;
@@ -48,16 +48,6 @@
       z-index: 25;
       pointer-events: none;
     }
-    canvas#heartsCv {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 50;
-    }
-
-    /* صفحه شروع برای فعال‌سازی صدا در مرورگر */
     .start-overlay {
       position: fixed;
       inset: 0;
@@ -92,7 +82,6 @@
       background: rgba(37, 99, 235, 0.45);
       box-shadow: 0 0 36px rgba(96, 165, 250, 0.65);
     }
-
     .fade-black {
       position: fixed;
       inset: 0;
@@ -100,7 +89,7 @@
       opacity: 0;
       pointer-events: none;
       z-index: 70;
-      transition: opacity 2.6s cubic-bezier(0.37, 0, 0.63, 1);
+      transition: opacity 2.8s cubic-bezier(0.37, 0, 0.63, 1);
     }
     .fade-black.active {
       opacity: 1;
@@ -119,7 +108,7 @@
       color: rgba(191, 219, 254, 0.65);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.9s ease;
+      transition: opacity 1s ease;
       direction: rtl;
     }
     .closed-note.show {
@@ -142,7 +131,7 @@
 </head>
 <body>
   <div class="start-overlay" id="startOverlay">
-    <div style="font-size: 13px; letter-spacing: 3px; opacity: 0.7;">[ EYE → HEART → FLOWER → LETTER ]</div>
+    <div style="font-size: 13px; letter-spacing: 3px; opacity: 0.7;">[ EYE → HEART → FLOWER → LOVE ]</div>
     <button class="start-btn" id="startBtn" type="button">شروع پخش</button>
   </div>
 
@@ -152,12 +141,11 @@
     <canvas id="cv"></canvas>
   </div>
 
-  <canvas id="uiAsciiCv"></canvas>
-  <canvas id="heartsCv"></canvas>
+  <canvas id="uiCv"></canvas>
 
   <div class="fade-black" id="fadeBlack"></div>
   <div class="closed-note" id="closedNote">
-    <div>پایان</div>
+    <div>دوستت دارم</div>
     <button class="replay-btn" id="replayBtn" type="button">پخش دوباره</button>
   </div>
 
@@ -165,23 +153,16 @@
   (function () {
     "use strict";
 
-    // فایل‌های گیت‌هاب شما
-    const EYE_PHOTO_URL = "IMG_20261220_100228.jpg";
-    const REVEAL_PHOTO_URL = "IMG_20261221_204604_181.jpg";
-
-    const eyeImg = new Image();
-    eyeImg.src = EYE_PHOTO_URL;
-    let eyeLoaded = false;
-    eyeImg.onload = () => { eyeLoaded = true; };
-
-    const revealImg = new Image();
-    revealImg.src = REVEAL_PHOTO_URL;
-    let photoLoaded = false;
-    revealImg.onload = () => { photoLoaded = true; };
-
     const bgMusic = document.getElementById("bgMusic");
     const startOverlay = document.getElementById("startOverlay");
     const startBtn = document.getElementById("startBtn");
+    const cv = document.getElementById("cv");
+    const ctx = cv.getContext("2d", { alpha: false });
+    const uiCv = document.getElementById("uiCv");
+    const uctx = uiCv.getContext("2d");
+    const fadeBlack = document.getElementById("fadeBlack");
+    const closedNote = document.getElementById("closedNote");
+    const replayBtn = document.getElementById("replayBtn");
 
     const SIZE = 8;
     const FPS = 30;
@@ -189,6 +170,7 @@
     const ASPECT = 1.40;
     const MAXROWS = 30;
 
+    // زمان‌بندی سکانس‌ها
     const T_OPEN = 0.9;
     const T_OPEN_D = 2.4;
     const T_BLINK = 4.0;
@@ -200,9 +182,10 @@
     const T_HEART_D = 6.0;
 
     const T_PAN_TO_FLOWER = 21.5;
-    const T_PAN_TO_LETTER = 29.0;
-    const T_LETTER_APPEAR = 30.2;
-    const T_CURSOR_CLICK  = 32.3;
+    const T_FLOWER_END = 28.0;     // شروع محو شدن گل
+    const T_WALL_START = 29.0;     // پر شدن صفحه از «دوستت دارم» به همه زبان‌ها
+    const T_ZOOM_FA = 34.5;        // شروع زوم ملایم روی «دوستت دارم» فارسی
+    const T_FADE_OUT = 38.2;       // شروع فید آرام به سیاهی و بستن صفحه
 
     const WO = 0.78;
     const HU = 0.30;
@@ -213,10 +196,12 @@
 
     const RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
     const LOVE_PHRASES = [
-      "دوستت دارم", "I love you", "Je t'aime", "Te amo",
-      "Ti amo", "Ich liebe dich", "愛してる", "사랑해",
-      "Я тебя люблю", "أحبك", "Seni seviyorum", "Σ' αγαπώ"
+      "I love you", "Je t'aime", "Te amo", "Ti amo",
+      "Ich liebe dich", "愛してる", "사랑해", "Я тебя люблю",
+      "أحبك", "Seni seviyorum", "Σ' αγαπώ", "Eu te amo",
+      "Ik hou van jou", "Jag älskar dig", "Kocham Cię", "मैं तुमसे प्यार करता हूँ"
     ];
+    const FA_PHRASE = "دوستت دارم";
     const NR = RAMP.length - 1;
     const CIDX = {};
     for (let i = 0; i < RAMP.length; i++) CIDX[RAMP[i]] = i;
@@ -350,7 +335,6 @@
 
     const rng = new MT19937(); rng.initGenrand(5);
     const prnd = new MT19937(); prnd.initByArray([9]);
-    const uiRng = new MT19937(); uiRng.initByArray([77, 13]);
 
     const TS = tex2d(rng, 1024, [6, 20, 64, 200]);
     const TG = tex2d(rng, 1024, [8, 24, 64, 160]);
@@ -411,38 +395,19 @@
       last: 0.0,
       next_shoot: 1.0e9,
       comet: false,
-      clicked: false,
-      clickTime: 0.0,
-      rainStarted: false,
       fadeTriggered: false,
       closedShown: false,
-      cursorHidden: false,
-      hideTimer: null,
-      closeTimer: null,
-      envBox: null
+      closeTimer: null
     };
     const hexc = new Array(QL * QL * QL);
 
-    const cv = document.getElementById("cv");
-    const ctx = cv.getContext("2d", { alpha: false });
-    const uiCv = document.getElementById("uiAsciiCv");
-    const uctx = uiCv.getContext("2d");
-    const fadeBlack = document.getElementById("fadeBlack");
-    const closedNote = document.getElementById("closedNote");
-    const replayBtn = document.getElementById("replayBtn");
-
     function reset() {
-      if (S.hideTimer) { clearTimeout(S.hideTimer); S.hideTimer = null; }
       if (S.closeTimer) { clearTimeout(S.closeTimer); S.closeTimer = null; }
       S.last = 0.0;
       S.next_shoot = 1.0e9;
       S.comet = false;
-      S.clicked = false;
-      S.clickTime = 0.0;
-      S.rainStarted = false;
       S.fadeTriggered = false;
       S.closedShown = false;
-      S.cursorHidden = false;
       streaks.length = 0;
       SD.set(rng.uniformArray(0.06, 1.0, NS));
       cv.classList.remove("dimmed");
@@ -596,19 +561,19 @@
         const streakTex = bil(TV, 512, rx * 95 + 110, ry * 95 + 240);
 
         const p1 = 0.5 + 0.5 * Math.cos(ang * 16 + Math.sin(t * 0.9) * 0.14);
-        const r1 = 0.22 + 0.32 * Math.pow(p1, 1.3);
-        const g1 = Math.exp(-Math.pow((r - r1) / 0.052, 2)) * (0.5 + 0.5 * p1) * (0.7 + 0.6 * nebTex);
+        const r1 = 0.24 + 0.34 * Math.pow(p1, 1.3);
+        const g1 = Math.exp(-Math.pow((r - r1) / 0.055, 2)) * (0.5 + 0.5 * p1) * (0.7 + 0.6 * nebTex);
 
         const p2 = 0.5 + 0.5 * Math.cos(ang * 10 + 0.38);
-        const r2 = 0.14 + 0.24 * Math.pow(p2, 1.45);
-        const g2 = Math.exp(-Math.pow((r - r2) / 0.042, 2)) * (0.55 + 0.45 * p2) * (0.75 + 0.5 * streakTex);
+        const r2 = 0.15 + 0.25 * Math.pow(p2, 1.45);
+        const g2 = Math.exp(-Math.pow((r - r2) / 0.044, 2)) * (0.55 + 0.45 * p2) * (0.75 + 0.5 * streakTex);
 
         const crown = Math.pow(0.5 + 0.5 * Math.cos(ang * 28 + t * 0.6), 5.0);
-        const gCrown = crown * Math.exp(-Math.pow((r - 0.13) / 0.08, 2)) * 0.78;
-        const ring = Math.exp(-Math.pow((r - 0.32) / 0.026, 2)) * 0.48;
-        const core = Math.exp(-Math.pow(r / 0.06, 2));
+        const gCrown = crown * Math.exp(-Math.pow((r - 0.13) / 0.08, 2)) * 0.8;
+        const ring = Math.exp(-Math.pow((r - 0.34) / 0.028, 2)) * 0.5;
+        const core = Math.exp(-Math.pow(r / 0.062, 2));
 
-        const total = (g1 * 1.35 + g2 * 1.2 + gCrown + ring + core * 1.45) * amt;
+        const total = (g1 * 1.38 + g2 * 1.24 + gCrown + ring + core * 1.5) * amt;
         spR[i] += total * mix(0.16, 0.94, core);
         spG[i] += total * mix(0.62, 0.96, g2);
         spB[i] += total * 1.0;
@@ -919,8 +884,7 @@
       updateWorld(t, dt, prog);
 
       const panToFlower = ease((t - T_PAN_TO_FLOWER) / 2.2);
-      const panToLetter = ease((t - T_PAN_TO_LETTER) / 2.0);
-      const spaceShiftX = panToFlower * 0.75 + panToLetter * 0.75;
+      const spaceShiftX = panToFlower * 0.75;
 
       const offx = gx * z, offy = gy * z, gLen = GW * GH;
       spR.fill(0.004); spG.fill(0.008); spB.fill(0.022);
@@ -932,7 +896,7 @@
         if (heartFadeOut > 0.01) {
           addHeartNebula(offx - spaceShiftX * 0.45 + 0.03 * drift * Math.sin(t * 0.07), offy, 0.17 * gh * beat, hm, t, 1.35 * Math.pow(neb_amt, 1.25) * heartFadeOut);
         }
-        const flowerIn = ease((t - (T_PAN_TO_FLOWER + 0.7)) / 1.8) * (1.0 - ease((t - (T_PAN_TO_LETTER - 0.5)) / 1.5));
+        const flowerIn = ease((t - (T_PAN_TO_FLOWER + 0.7)) / 1.8) * (1.0 - ease((t - T_FLOWER_END) / 1.6));
         if (flowerIn > 0.005) {
           addFancyFlower(offx, offy, t, flowerIn * 1.65);
         }
@@ -1026,78 +990,73 @@
       uctx.setTransform(p, 0, 0, p, 0, 0);
     }
     resizeUiCanvas();
+    window.addEventListener("resize", resizeUiCanvas);
 
-    const heartsCv = document.getElementById("heartsCv");
-    const hctx = heartsCv.getContext("2d");
-    const BLUE_SHADES = ["#bfdbfe", "#93c5fd", "#60a5fa", "#3b82f6", "#2563eb", "#1d4ed8"];
-    const fallingHearts = [];
+    // دیوار خطی «دوستت دارم» به همه زبان‌ها + زوم نرم روی فارسی
+    function drawLoveWall(t) {
+      if (t < T_WALL_START) return;
 
-    function resizeHearts() {
-      heartsCv.width = window.innerWidth;
-      heartsCv.height = window.innerHeight;
-    }
-    resizeHearts();
-    window.addEventListener("resize", () => {
-      resizeHearts();
-      resizeUiCanvas();
-    });
-
-    function spawnHeartRain() {
-      fallingHearts.length = 0;
-      for (let i = 0; i < 42; i++) {
-        fallingHearts.push({
-          x: Math.random() * heartsCv.width,
-          y: -20 - Math.random() * heartsCv.height,
-          size: 9 + Math.random() * 14,
-          vy: 1.3 + Math.random() * 2.2,
-          sway: Math.random() * Math.PI * 2,
-          swaySpeed: 0.015 + Math.random() * 0.025,
-          color: BLUE_SHADES[Math.floor(Math.random() * BLUE_SHADES.length)],
-          alpha: 0.45 + Math.random() * 0.4
-        });
-      }
-    }
-
-    function drawHeart(x, y, size, color, alpha) {
-      hctx.save();
-      hctx.globalAlpha = alpha;
-      hctx.fillStyle = color;
-      hctx.beginPath();
-      const s = size * 0.5;
-      hctx.moveTo(x, y + s * 0.6);
-      hctx.bezierCurveTo(x - s * 1.4, y - s * 0.4, x - s * 0.8, y - s * 1.4, x, y - s * 0.55);
-      hctx.bezierCurveTo(x + s * 0.8, y - s * 1.4, x + s * 1.4, y - s * 0.4, x, y + s * 0.6);
-      hctx.fill();
-      hctx.restore();
-    }
-
-    // نمایش عبارت‌های چندزبانه «دوستت دارم» در زمان قلب آبی
-    function drawMultilingualLove(t) {
-      const showAmt = ease((t - (T_HEART + 0.6)) / 1.8) * (1.0 - ease((t - T_PAN_TO_FLOWER) / 1.4));
-      if (showAmt <= 0.02) return;
+      const appear = ease((t - T_WALL_START) / 1.4);
+      const zoomP = ease((t - T_ZOOM_FA) / 3.6);
+      const scale = 1.0 + zoomP * 2.4;
 
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const cx = vw * 0.5;
       const cy = vh * 0.5;
-      const baseR = Math.min(vw, vh) * 0.34;
+
+      const cellW = 148;
+      const cellH = 38;
+      const cols = Math.ceil(vw / cellW) + 2;
+      const rowsG = Math.ceil(vh / cellH) + 2;
+
+      const centerR = Math.floor(rowsG / 2);
+      const centerC = Math.floor(cols / 2);
 
       uctx.save();
-      uctx.font = 'bold 14px "Cascadia Mono", Consolas, sans-serif';
+      uctx.translate(cx, cy);
+      uctx.scale(scale, scale);
+      uctx.translate(-cx, -cy);
+
       uctx.textAlign = "center";
       uctx.textBaseline = "middle";
 
-      for (let i = 0; i < LOVE_PHRASES.length; i++) {
-        const ang = (i / LOVE_PHRASES.length) * Math.PI * 2 + t * 0.22;
-        const r = baseR + Math.sin(t * 1.4 + i) * 18;
-        const x = cx + Math.cos(ang) * r;
-        const y = cy + Math.sin(ang) * (r * 0.72);
-        const alpha = showAmt * (0.45 + 0.45 * Math.sin(t * 1.8 + i * 0.9));
-        uctx.fillStyle = `rgba(186, 230, 253, ${alpha.toFixed(3)})`;
-        uctx.shadowColor = "rgba(56, 189, 248, 0.8)";
-        uctx.shadowBlur = 10;
-        uctx.fillText(LOVE_PHRASES[i], x, y);
+      for (let r = 0; r < rowsG; r++) {
+        for (let c = 0; c < cols; c++) {
+          const isCenterFa = (r === centerR && c === centerC);
+          const x = cx + (c - centerC) * cellW;
+          const y = cy + (r - centerR) * cellH;
+
+          // موج ظریف و ملایم برای پر شدن صفحه
+          const dist = Math.hypot(c - centerC, r - centerR);
+          const rowDelay = dist * 0.045;
+          const cellIn = clip((appear * 1.4 - rowDelay) / 0.5, 0, 1);
+          if (cellIn <= 0.01) continue;
+
+          if (isCenterFa) {
+            const faAlpha = cellIn * (0.85 + 0.15 * Math.sin(t * 2.5));
+            uctx.font = 'bold 20px "Tahoma", "Segoe UI", system-ui, sans-serif';
+            uctx.fillStyle = `rgba(224, 242, 254, ${faAlpha.toFixed(3)})`;
+            uctx.shadowColor = "rgba(56, 189, 248, 0.95)";
+            uctx.shadowBlur = 18 + zoomP * 20;
+            uctx.fillText(FA_PHRASE, x, y);
+            uctx.shadowBlur = 0;
+          } else {
+            // هنگام زوم روی فارسی، بقیه زبان‌ها به‌نرمی محو می‌شوند
+            const othersFade = 1.0 - ease((zoomP - 0.1) / 0.75);
+            if (othersFade <= 0.01) continue;
+
+            const shimmer = 0.45 + 0.35 * Math.sin(t * 1.6 + r * 0.8 + c * 0.6);
+            const alpha = cellIn * shimmer * othersFade;
+            const phrase = LOVE_PHRASES[(r * 7 + c * 3) % LOVE_PHRASES.length];
+
+            uctx.font = '600 13px "Cascadia Mono", Consolas, system-ui, sans-serif';
+            uctx.fillStyle = `rgba(147, 197, 253, ${alpha.toFixed(3)})`;
+            uctx.fillText(phrase, x, y);
+          }
+        }
       }
+
       uctx.restore();
     }
 
@@ -1111,172 +1070,7 @@
           S.closedShown = true;
           closedNote.classList.add("show");
         }
-      }, 3100);
-    }
-
-    function openLetterNow(nowT) {
-      if (S.clicked) return;
-      S.clicked = true;
-      S.clickTime = nowT;
-      if (!S.rainStarted) {
-        S.rainStarted = true;
-        spawnHeartRain();
-      }
-      if (!S.cursorHidden) {
-        S.cursorHidden = true;
-        S.hideTimer = setTimeout(() => {
-          S.cursorHidden = true;
-        }, 550);
-      }
-    }
-
-    uiCv.style.pointerEvents = "auto";
-    uiCv.addEventListener("click", (e) => {
-      if (!S.envBox) return;
-      const b = S.envBox;
-      if (e.clientX >= b.x && e.clientX <= b.x + b.w && e.clientY >= b.y && e.clientY <= b.y + b.h) {
-        openLetterNow(performance.now() / 1000 - t0);
-      }
-    });
-
-    function loveToken(seedVal) {
-      return LOVE_PHRASES[Math.floor(Math.abs(seedVal)) % LOVE_PHRASES.length];
-    }
-
-    function drawAsciiEnvelopeAndPartialPhoto(t) {
-      const appear = ease((t - T_LETTER_APPEAR) / 0.9);
-      if (appear <= 0.005) {
-        S.envBox = null;
-        return;
-      }
-
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const envW = Math.min(460, vw * 0.86);
-      const envH = Math.min(290, vh * 0.44);
-      const envX = (vw - envW) * 0.5;
-      const envY = (vh - envH) * 0.5 + (1 - appear) * 40;
-      S.envBox = { x: envX, y: envY, w: envW, h: envH };
-
-      const openP = S.clicked ? ease((t - S.clickTime) / 1.15) : 0;
-      const partialPeek = openP * 0.68;
-
-      uctx.save();
-      uctx.globalAlpha = appear;
-
-      if (partialPeek > 0.01) {
-        const photoW = envW * 0.84;
-        const photoH = envH * 1.18;
-        const photoX = envX + (envW - photoW) * 0.5;
-        const photoBottom = envY + envH * 0.88;
-        const photoY = photoBottom - photoH * partialPeek;
-
-        uctx.save();
-        uctx.beginPath();
-        uctx.rect(envX + 10, envY - photoH * 0.72, envW - 20, envH * 1.55);
-        uctx.clip();
-        if (photoLoaded) {
-          uctx.drawImage(revealImg, photoX, photoY, photoW, photoH);
-        } else {
-          uctx.fillStyle = "#0f172a";
-          uctx.fillRect(photoX, photoY, photoW, photoH);
-        }
-        uctx.font = 'bold 10px monospace';
-        uctx.fillStyle = "rgba(191, 219, 254, 0.22)";
-        for (let py = photoY + 14; py < photoY + photoH; py += 18) {
-          uctx.fillText(loveToken(Math.floor(t * 2 + py)), photoX + 12, py);
-        }
-        uctx.restore();
-      }
-
-      const cellW = 12, cellH = 16;
-      const cols = Math.max(12, Math.floor(envW / cellW));
-      const rows = Math.max(8, Math.floor(envH / cellH));
-      uctx.fillStyle = "rgba(4, 12, 28, 0.88)";
-      uctx.fillRect(envX, envY, envW, envH);
-
-      uctx.font = 'bold 11px "Cascadia Mono", Consolas, monospace';
-      uctx.textAlign = "center";
-      uctx.textBaseline = "middle";
-
-      const tickSeed = Math.floor(t * 8);
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const x = envX + (c + 0.5) * (envW / cols);
-          const y = envY + (r + 0.5) * (envH / rows);
-          const isEdge = r === 0 || r === rows - 1 || c === 0 || c === cols - 1;
-          const h = ((r * 31 + c * 17 + tickSeed * 13) % RAMP.length + RAMP.length) % RAMP.length;
-          const ch = RAMP[h];
-          uctx.fillStyle = isEdge
-            ? "rgba(147, 197, 253, 0.92)"
-            : `rgba(59, 130, 246, ${0.22 + (h / RAMP.length) * 0.45})`;
-          uctx.fillText(ch, x, y);
-        }
-      }
-
-      uctx.fillStyle = "rgba(219, 234, 254, 0.8)";
-      uctx.font = 'bold 12px monospace';
-      uctx.fillText(loveToken(Math.floor(t * 1.4)), envX + envW * 0.27, envY + envH * 0.72);
-      uctx.fillText(loveToken(Math.floor(t * 1.4) + 3), envX + envW * 0.73, envY + envH * 0.72);
-
-      const flapScaleY = Math.max(0.08, 1 - openP * 1.25);
-      uctx.beginPath();
-      uctx.moveTo(envX, envY);
-      uctx.lineTo(envX + envW, envY);
-      uctx.lineTo(envX + envW * 0.5, envY + envH * 0.56 * flapScaleY);
-      uctx.closePath();
-      uctx.fillStyle = "rgba(29, 78, 216, 0.55)";
-      uctx.fill();
-      uctx.strokeStyle = "rgba(191, 219, 254, 0.85)";
-      uctx.stroke();
-
-      if (openP < 0.75) {
-        const sealAlpha = 1 - openP / 0.75;
-        const cx = envX + envW * 0.5;
-        const cy = envY + envH * 0.54;
-        uctx.fillStyle = `rgba(96, 165, 250, ${0.35 * sealAlpha})`;
-        uctx.beginPath();
-        uctx.arc(cx, cy, 28, 0, Math.PI * 2);
-        uctx.fill();
-        uctx.fillStyle = `rgba(239, 246, 255, ${sealAlpha})`;
-        uctx.font = 'bold 11px monospace';
-        uctx.fillText("♥", cx, cy + 1);
-      }
-
-      const showCursor = t >= T_LETTER_APPEAR + 0.35 && (!S.clicked || (t - S.clickTime) < 0.65);
-      if (showCursor) {
-        const targetX = envX + envW * 0.5;
-        const targetY = envY + envH * 0.54;
-        const moveP = ease((t - (T_LETTER_APPEAR + 0.35)) / 1.45);
-        const curX = mix(vw * 0.86, targetX, moveP);
-        const curY = mix(vh * 0.86, targetY, moveP);
-        const press = t >= T_CURSOR_CLICK ? 0.82 : 1.0;
-
-        const cursorGlyphs = ["@#%&", "*$* ", "+~  ", ".   "];
-        uctx.save();
-        uctx.translate(curX, curY);
-        uctx.scale(press, press);
-        uctx.font = 'bold 14px "Cascadia Mono", monospace';
-        uctx.textAlign = "left";
-        for (let gy = 0; gy < cursorGlyphs.length; gy++) {
-          const line = cursorGlyphs[gy].split("").map(c =>
-            c === " " ? " " : RAMP[Math.floor(uiRng.random() * (NR - 15)) + 15]
-          ).join("");
-          uctx.fillStyle = gy === 0 ? "#eff6ff" : "#93c5fd";
-          uctx.fillText(line, 0, gy * 13);
-        }
-        uctx.restore();
-
-        if (t >= T_CURSOR_CLICK && !S.clicked) {
-          openLetterNow(t);
-        }
-      }
-
-      uctx.restore();
-
-      if (S.clicked && (t - S.clickTime) >= 1.6) {
-        triggerFadeAndClose();
-      }
+      }, 3000);
     }
 
     let t0 = performance.now() / 1000;
@@ -1311,21 +1105,11 @@
       renderCells(t, dt);
 
       const spin1 = ease((t - T_PAN_TO_FLOWER) / 2.2);
-      const spin2 = ease((t - T_PAN_TO_LETTER) / 2.0);
-      const rotDeg = Math.sin(Math.PI * spin1) * 26 - Math.sin(Math.PI * spin2) * 22;
-      const scaleCss = 1.0 + Math.sin(Math.PI * spin1) * 0.14 + Math.sin(Math.PI * spin2) * 0.08;
+      const rotDeg = Math.sin(Math.PI * spin1) * 26;
+      const scaleCss = 1.0 + Math.sin(Math.PI * spin1) * 0.14;
       cv.style.transform = `rotate(${rotDeg.toFixed(2)}deg) scale(${scaleCss.toFixed(3)})`;
 
       ctx.fillStyle = "#010203"; ctx.fillRect(0, 0, W, H);
-      // ترکیب بسیار محو عکس اول شما زیر بافت چشم تا در شروع حس تصویر خودتان را بدهد
-      if (eyeLoaded && t < T_Z0 + 3.0) {
-        const photoAlpha = 0.24 * (1.0 - ease((t - T_Z0) / 3.0));
-        ctx.save();
-        ctx.globalAlpha = photoAlpha;
-        ctx.drawImage(eyeImg, 0, 0, W, H);
-        ctx.restore();
-      }
-
       ctx.font = fontStr; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       for (let r = 0; r < ROWS; r++) {
         const y = (r + 0.5) * CH, off = r * COLS;
@@ -1337,28 +1121,15 @@
         }
       }
 
-      if (t >= T_LETTER_APPEAR) {
+      if (t >= T_WALL_START - 0.5) {
         cv.classList.add("dimmed");
       }
 
       uctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      drawMultilingualLove(t);
-      drawAsciiEnvelopeAndPartialPhoto(t);
+      drawLoveWall(t);
 
-      hctx.clearRect(0, 0, heartsCv.width, heartsCv.height);
-      if (S.rainStarted) {
-        const rainFade = S.fadeTriggered ? 0.35 : 1.0;
-        for (let i = 0; i < fallingHearts.length; i++) {
-          const fh = fallingHearts[i];
-          fh.y += fh.vy;
-          fh.sway += fh.swaySpeed;
-          const xDraw = fh.x + Math.sin(fh.sway) * 18;
-          drawHeart(xDraw, fh.y, fh.size, fh.color, fh.alpha * rainFade);
-          if (fh.y > heartsCv.height + 30) {
-            fh.y = -20 - Math.random() * 80;
-            fh.x = Math.random() * heartsCv.width;
-          }
-        }
+      if (t >= T_FADE_OUT) {
+        triggerFadeAndClose();
       }
 
       setTimeout(tick, Math.max(1, Math.floor(1000 / FPS - (performance.now() - frameStart))));
