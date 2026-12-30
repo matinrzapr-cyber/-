@@ -170,7 +170,6 @@
     const ASPECT = 1.40;
     const MAXROWS = 30;
 
-    // زمان‌بندی سکانس‌ها
     const T_OPEN = 0.9;
     const T_OPEN_D = 2.4;
     const T_BLINK = 4.0;
@@ -182,10 +181,10 @@
     const T_HEART_D = 6.0;
 
     const T_PAN_TO_FLOWER = 21.5;
-    const T_FLOWER_END = 28.0;     // شروع محو شدن گل
-    const T_WALL_START = 29.0;     // پر شدن صفحه از «دوستت دارم» به همه زبان‌ها
-    const T_ZOOM_FA = 34.5;        // شروع زوم ملایم روی «دوستت دارم» فارسی
-    const T_FADE_OUT = 38.2;       // شروع فید آرام به سیاهی و بستن صفحه
+    const T_FLOWER_END = 28.0;
+    const T_WALL_START = 29.0;
+    const T_ZOOM_FA = 34.5;
+    const T_FADE_OUT = 38.2;
 
     const WO = 0.78;
     const HU = 0.30;
@@ -196,10 +195,10 @@
 
     const RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
     const LOVE_PHRASES = [
-      "I love you", "Je t'aime", "Te amo", "Ti amo",
-      "Ich liebe dich", "愛してる", "사랑해", "Я тебя люблю",
-      "أحبك", "Seni seviyorum", "Σ' αγαπώ", "Eu te amo",
-      "Ik hou van jou", "Jag älskar dig", "Kocham Cię", "मैं तुमसे प्यार करता हूँ"
+      "دوستت دارم", "I love you", "Je t'aime", "Te amo",
+      "Ti amo", "Ich liebe dich", "愛してる", "사랑해",
+      "Я тебя люблю", "أحبك", "Seni seviyorum", "Σ' αγαπώ",
+      "Eu te amo", "Ik hou van jou", "Jag älskar dig", "Kocham Cię"
     ];
     const FA_PHRASE = "دوستت دارم";
     const NR = RAMP.length - 1;
@@ -992,68 +991,107 @@
     resizeUiCanvas();
     window.addEventListener("resize", resizeUiCanvas);
 
-    // دیوار خطی «دوستت دارم» به همه زبان‌ها + زوم نرم روی فارسی
+    // عبارت‌های «دوستت دارم» به همه زبان‌ها در مدار قلب آبی (داخل چشم)
+    function drawHeartOrbitLove(t) {
+      const inAmt = ease((t - (T_HEART + 0.5)) / 1.8);
+      const outAmt = 1.0 - ease((t - (T_PAN_TO_FLOWER - 0.5)) / 1.5);
+      const alphaBase = inAmt * outAmt;
+      if (alphaBase <= 0.015) return;
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const cx = vw * 0.5;
+      const cy = vh * 0.5;
+      const rx = Math.min(vw, vh) * 0.34;
+      const ry = Math.min(vw, vh) * 0.25;
+
+      uctx.save();
+      uctx.textAlign = "center";
+      uctx.textBaseline = "middle";
+      uctx.shadowColor = "rgba(56, 189, 248, 0.9)";
+      uctx.shadowBlur = 12;
+
+      for (let i = 0; i < LOVE_PHRASES.length; i++) {
+        const ang = (i / LOVE_PHRASES.length) * Math.PI * 2 + t * 0.24;
+        const pulse = 1 + 0.06 * Math.sin(t * 2.2 + i);
+        const x = cx + Math.cos(ang) * rx * pulse;
+        const y = cy + Math.sin(ang) * ry * pulse;
+        const shimmer = 0.55 + 0.45 * Math.sin(t * 1.9 + i * 0.85);
+        const alpha = alphaBase * shimmer;
+
+        uctx.font = LOVE_PHRASES[i] === FA_PHRASE
+          ? 'bold 16px "Tahoma", "Segoe UI", sans-serif'
+          : 'bold 13px "Cascadia Mono", Consolas, sans-serif';
+        uctx.fillStyle = `rgba(186, 230, 253, ${alpha.toFixed(3)})`;
+        uctx.fillText(LOVE_PHRASES[i], x, y);
+      }
+
+      uctx.restore();
+    }
+
+    // متن پیوسته و انشایی «دوستت دارم» به همه زبان‌ها (بدون فضای خالی) + زوم نرم روی فارسی
     function drawLoveWall(t) {
       if (t < T_WALL_START) return;
 
-      const appear = ease((t - T_WALL_START) / 1.4);
+      const appear = ease((t - T_WALL_START) / 1.1);
       const zoomP = ease((t - T_ZOOM_FA) / 3.6);
-      const scale = 1.0 + zoomP * 2.4;
+      const scale = 1.0 + zoomP * 3.2;
 
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const cx = vw * 0.5;
       const cy = vh * 0.5;
 
-      const cellW = 148;
-      const cellH = 38;
-      const cols = Math.ceil(vw / cellW) + 2;
-      const rowsG = Math.ceil(vh / cellH) + 2;
-
-      const centerR = Math.floor(rowsG / 2);
-      const centerC = Math.floor(cols / 2);
+      const lineH = 20;
+      const totalLines = Math.ceil(vh / lineH) + 8;
+      const centerLine = Math.floor(totalLines / 2);
 
       uctx.save();
       uctx.translate(cx, cy);
       uctx.scale(scale, scale);
       uctx.translate(-cx, -cy);
 
-      uctx.textAlign = "center";
       uctx.textBaseline = "middle";
+      uctx.textAlign = "left";
 
-      for (let r = 0; r < rowsG; r++) {
-        for (let c = 0; c < cols; c++) {
-          const isCenterFa = (r === centerR && c === centerC);
-          const x = cx + (c - centerC) * cellW;
-          const y = cy + (r - centerR) * cellH;
+      const othersFade = 1.0 - ease((zoomP - 0.1) / 0.72);
 
-          // موج ظریف و ملایم برای پر شدن صفحه
-          const dist = Math.hypot(c - centerC, r - centerR);
-          const rowDelay = dist * 0.045;
-          const cellIn = clip((appear * 1.4 - rowDelay) / 0.5, 0, 1);
-          if (cellIn <= 0.01) continue;
+      for (let r = 0; r < totalLines; r++) {
+        const y = cy + (r - centerLine) * lineH;
+        const distY = Math.abs(r - centerLine);
+        const lineIn = clip((appear * 1.35 - distY * 0.025) / 0.35, 0, 1);
+        if (lineIn <= 0.01) continue;
+
+        let x = -vw * 0.45;
+        let idxP = (r * 5) % LOVE_PHRASES.length;
+        const maxX = vw * 1.45;
+
+        while (x < maxX) {
+          const isCenterFa = (r === centerLine && x <= cx + 44 && x + 85 >= cx - 44);
+          const phrase = isCenterFa ? FA_PHRASE : LOVE_PHRASES[idxP % LOVE_PHRASES.length];
+
+          uctx.font = isCenterFa
+            ? 'bold 17px "Tahoma", "Segoe UI", sans-serif'
+            : '600 13px "Tahoma", "Cascadia Mono", Consolas, sans-serif';
+
+          const w = uctx.measureText(phrase).width;
 
           if (isCenterFa) {
-            const faAlpha = cellIn * (0.85 + 0.15 * Math.sin(t * 2.5));
-            uctx.font = 'bold 20px "Tahoma", "Segoe UI", system-ui, sans-serif';
+            const faAlpha = lineIn * (0.9 + 0.1 * Math.sin(t * 2.6));
             uctx.fillStyle = `rgba(224, 242, 254, ${faAlpha.toFixed(3)})`;
-            uctx.shadowColor = "rgba(56, 189, 248, 0.95)";
-            uctx.shadowBlur = 18 + zoomP * 20;
-            uctx.fillText(FA_PHRASE, x, y);
+            uctx.shadowColor = "rgba(56, 189, 248, 0.98)";
+            uctx.shadowBlur = 16 + zoomP * 22;
+            uctx.fillText(FA_PHRASE, cx - w * 0.5, cy);
             uctx.shadowBlur = 0;
-          } else {
-            // هنگام زوم روی فارسی، بقیه زبان‌ها به‌نرمی محو می‌شوند
-            const othersFade = 1.0 - ease((zoomP - 0.1) / 0.75);
-            if (othersFade <= 0.01) continue;
-
-            const shimmer = 0.45 + 0.35 * Math.sin(t * 1.6 + r * 0.8 + c * 0.6);
-            const alpha = cellIn * shimmer * othersFade;
-            const phrase = LOVE_PHRASES[(r * 7 + c * 3) % LOVE_PHRASES.length];
-
-            uctx.font = '600 13px "Cascadia Mono", Consolas, system-ui, sans-serif';
+          } else if (othersFade > 0.01) {
+            const shimmer = 0.62 + 0.30 * Math.sin(t * 1.8 + r * 0.6 + x * 0.02);
+            const alpha = lineIn * shimmer * othersFade;
             uctx.fillStyle = `rgba(147, 197, 253, ${alpha.toFixed(3)})`;
             uctx.fillText(phrase, x, y);
           }
+
+          x += w + 4; // چسبیده و پیوسته مثل انشا
+          idxP++;
         }
       }
 
@@ -1126,6 +1164,7 @@
       }
 
       uctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      drawHeartOrbitLove(t);
       drawLoveWall(t);
 
       if (t >= T_FADE_OUT) {
