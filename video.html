@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<body style="background:#010203;color:#fff">
+<script>
+function addVideo() {
+  var v = document.createElement("video");
+  v.src = "bg.mp4"; v.loop = true; v.preload = "auto"; v.playsInline = true;
+  v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(0.3)";
+  document.getElementById("bgMusic").remove();
+  v.id = "bgMusic";
+  var s = document.querySelector(".stage");
+  s.insertBefore(v, s.firstChild);
+  var c = document.createElement("style");
+  c.textContent = "canvas#cv{position:relative;background:transparent;mix-blend-mode:screen}";
+  document.head.appendChild(c);
+}
+
+fetch("index.html", { cache: "no-store" })
+  .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+  .then(function (html) {
+    var add = "<script>(" + addVideo + ")();<\/script>\n<script>";
+    html = html.replace("<script>", function () { return add; });
+    document.open(); document.write(html); document.close();
+  })
+  .catch(function () { document.body.textContent = "index.html پیدا نشد"; });
+</script>
